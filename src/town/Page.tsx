@@ -144,17 +144,17 @@ function PhotoTile() {
 }
 
 /**
- * Uma frase por linha, todas começando na mesma margem do resto da página. Os
- * objetos ficam na ponta das linhas e nunca atravessam duas: assim a leitura
- * vai direto da esquerda para a direita. No celular o texto corre solto.
+ * Uma frase por linha, no centro. Os objetos ficam dentro ou na ponta de uma
+ * linha e nunca atravessam duas: assim a leitura vai direto da esquerda para a
+ * direita. No celular o texto corre solto.
  */
 function Hero({ away, onReceipt }: { away: boolean; onReceipt: (el: HTMLElement) => void }) {
   const lang = useLang()
   const h = COPY[lang].hero
   const linha = "lg:block lg:whitespace-nowrap"
   return (
-    <section id="top" className="px-5 pt-16 md:px-[120px] md:pt-[150px]">
-      <h1 className="font-narrow text-[44px] leading-[52px] font-normal tracking-[-0.02em] text-ink-2 sm:text-[60px] sm:leading-[68px] lg:text-[min(84px,calc((100vw-240px)/16.8))] lg:leading-[1.14]">
+    <section id="top" className="px-5 pt-16 md:pt-[150px]">
+      <h1 className="text-center font-narrow text-[44px] leading-[52px] font-normal tracking-[-0.02em] text-ink-2 sm:text-[60px] sm:leading-[68px] lg:text-[min(84px,calc((100vw-240px)/16.8))] lg:leading-[1.14]">
         <span className={linha}>{h.l1[0]}<PhotoTile />{h.l1[1]} <HeroEnvelope kicker={h.envelopeKicker} away={away} onOpen={onReceipt} /></span>{" "}
         <span className={linha}>{h.l2}</span>{" "}
         <span className={linha}>{h.l3}<Sticky lang={lang} /></span>{" "}
