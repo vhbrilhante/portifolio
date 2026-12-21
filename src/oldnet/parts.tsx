@@ -92,11 +92,12 @@ export function Marker({ children }: { children: ReactNode }) {
 }
 
 /** Selo de nível (solid / working / basics), sempre em minúsculas. */
-export function LevelBadge({ level }: { level: "solid" | "working" | "basics" }) {
+export function LevelBadge({ level }: { level: "solid" | "working" | "basics" | "learning" }) {
   const tone = {
     solid: "bg-[#E4F6CF] text-[#3F7A12]",
     working: "bg-[#E3E9FF] text-[#2347D6]",
     basics: "bg-[#FFF0C7] text-[#8A5A00]",
+    learning: "bg-[#E0F4FF] text-[#0B6FA8]",
   }[level]
   return <span className={cn("rounded-full px-3 py-[2px] font-label text-[11px] font-medium leading-4", tone)}>{level}</span>
 }

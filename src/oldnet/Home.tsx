@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { motion, MotionConfig, useInView } from "framer-motion"
 import {
-  ArrowRightIcon, ArrowSquareOutIcon, BrowsersIcon, SealCheckIcon, ChartLineUpIcon, CubeIcon, CursorClickIcon, EnvelopeSimpleIcon, EyeIcon,
-  FileTextIcon, FolderSimpleIcon, LockSimpleIcon, ListMagnifyingGlassIcon, ShieldCheckIcon, SquaresFourIcon, TreeStructureIcon,
+  ArrowRightIcon, ArrowSquareOutIcon, BrowsersIcon, SealCheckIcon, ChartLineUpIcon, CloudIcon, CubeIcon, EnvelopeSimpleIcon, EyeIcon,
+  FileTextIcon, FolderSimpleIcon, GlobeHemisphereWestIcon, LockSimpleIcon, ListMagnifyingGlassIcon, ShieldCheckIcon, TreeStructureIcon,
 } from "@phosphor-icons/react"
 import { PhotoMark } from "@/components/ui/inline-mark"
 import { asset, DEGREE_PROGRESS, EMAIL, GITHUB, LINKEDIN } from "@/content"
@@ -74,10 +74,10 @@ function Hero() {
       <h1 className="font-head text-[clamp(38px,7.4vw,60px)] leading-[1.13] font-semibold tracking-[-0.02em]">
         {words("The", "text-ink-2", 0)}
         <LogoTile />
-        {words("designer", "text-ink-2", 0.15)}
-        {words("for", "text-ghost", 0.21)}
+        {words("infra nerd", "text-ink-2", 0.15)}
+        {words("for", "text-ghost", 0.27)}
         <br className="hidden sm:block" />
-        {words("systems that", "text-ghost", 0.27)}
+        {words("systems that", "text-ghost", 0.33)}
         {words("can’t", "text-ink-2", 0.39)}
         <br className="hidden sm:block" />
         {words("afford to go down", "text-ink-2", 0.45)}
@@ -170,8 +170,8 @@ const CATEGORIES: { label: string; icon: ReactNode; to?: WorkId }[] = [
   { label: "hci", icon: <CubeIcon /> },
   { label: "vision", icon: <EyeIcon />, to: "cycle" },
   { label: "networks", icon: <TreeStructureIcon />, to: "redes" },
-  { label: "ui/ux", icon: <CursorClickIcon />, to: "design" },
-  { label: "design systems", icon: <SquaresFourIcon />, to: "design" },
+  { label: "cloud", icon: <CloudIcon />, to: "cloud" },
+  { label: "azure", icon: <GlobeHemisphereWestIcon />, to: "cloud" },
   { label: "see all work", icon: <FolderSimpleIcon weight="fill" className="text-[#3B8BF5]" />, to: "observability" },
 ]
 
@@ -294,9 +294,9 @@ function Who() {
             Hi! Victor here{" "}
             <PhotoMark thumb={asset("foto-victor-palmeira-thumb.jpg")} full={asset("foto-victor-palmeira.jpg")} alt="Photo of Victor" />
           </p>
-          <p>Designer first. Infra nerd second.</p>
-          <p>UI/UX and Marketing Lead at Atlas, my college’s junior company. Network intern at SEDUC-RO. Halfway through Computer Science at Afya São Lucas.</p>
-          <p>If something doesn’t feel right on the screen, or in the logs, I don’t ship it.</p>
+          <p>Network first. Cloud next.</p>
+          <p>Network intern at SEDUC-RO. Halfway through Computer Science at Afya São Lucas. Building my own log viewer on the side.</p>
+          <p>If something doesn’t look right in the logs, I don’t let it slide.</p>
         </Reveal>
         <div className="flex justify-center sm:pt-2"><PinnedPhoto /></div>
       </div>
@@ -326,7 +326,7 @@ function FinalNote() {
     <section className={col}>
       <Reveal className={cn(prose, "space-y-5")}>
         <p>Thanks for scrolling this far.</p>
-        <p>You don’t need ten tools.<br />You don’t need to overthink this.<br />.<br />.<br />You just need someone who sees <Marker>both sides.</Marker></p>
+        <p>You don’t need ten tools.<br />You don’t need to overthink this.<br />.<br />.<br />You just need someone who <Marker>reads the logs.</Marker></p>
       </Reveal>
       <div className="mt-10"><Signature /></div>
       <p className="mt-2 text-[15px]"><b className="text-ink-2">Victor Hugo Brilhante</b> <span className="text-ghost">Porto Velho, BR</span></p>
@@ -366,7 +366,7 @@ export default function OldNetHome() {
   const active = useScrollSpy(SPY)
   const [tab, setTab] = useState<WorkId>("observability")
   useEffect(() => installGlobalSfx(), [])
-  useEffect(() => { document.title = "Victor Hugo Brilhante · designer for systems that can’t go down" }, [])
+  useEffect(() => { document.title = "Victor Hugo Brilhante · infra for systems that can’t go down" }, [])
 
   const choose = (id: WorkId) => { setTab(id); logEvent("work", `opened ${id}`, "INFO") }
   const openWork = (id: WorkId) => {
@@ -384,15 +384,15 @@ export default function OldNetHome() {
             <LogWindow />
 
             <Reveal className={cn(col, prose, "space-y-[22px]")}>
-              <p>I’ve always liked making things look right.<br />Newspaper collages as a kid, <span className="font-hand text-[1.3em] leading-none text-brand">Photoshop</span> on a phone at 15, then Figma in college.</p>
-              <p>But then came the curious part.... <Marker>“what runs behind the screen?”</Marker></p>
-              <p>Servers. Networks. Firewalls. Logs nobody reads.<br />Somewhere along the way I noticed the people who design the screen and the people who keep it running rarely talk.</p>
+              <p>Every click travels somewhere.<br />A switch, a firewall, a server, a <span className="font-hand text-[1.3em] leading-none text-brand">log line</span> nobody reads.</p>
+              <p>That’s the part I got curious about.... <Marker>“what runs behind the screen?”</Marker></p>
+              <p>Servers. Networks. Firewalls. VPNs.<br />Somewhere along the way I noticed most problems don’t start where people look. They start a few hops earlier.</p>
             </Reveal>
 
             <Divider label="what’s the real problem?" />
             <div className={cn(col, "space-y-[22px]")}>
               <BlindSpots />
-              <Reveal className={prose}><p>- Logs nobody reads<br />- Dashboards nobody trusts<br />- Interfaces nobody finds</p></Reveal>
+              <Reveal className={prose}><p>- Logs nobody reads<br />- Dashboards nobody trusts<br />- Rules nobody remembers writing</p></Reveal>
               <Reveal className={prose}><p>Systems aren’t meant to be watched in pieces. They’re meant to be <Marker>seen as one</Marker></p></Reveal>
             </div>
 
@@ -406,7 +406,7 @@ export default function OldNetHome() {
               <Collage onOpen={openWork} />
               <p className="-mt-2 font-hand text-[17px] text-ghost">drag the photos around · click one to open it</p>
               <Reveal className={cn(col, prose, "space-y-5")}>
-                <p className="text-ghost">Not just a designer.<br />Not just the network intern...</p>
+                <p className="text-ghost">Not just the network intern.<br />Not just the log guy...</p>
                 <p>But someone who sees <Marker>the whole picture:</Marker></p>
               </Reveal>
             </div>

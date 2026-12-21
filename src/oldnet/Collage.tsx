@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { motion } from "framer-motion"
-import { ChartLineUpIcon, CrosshairIcon, EyeIcon, PenNibIcon, ShieldCheckIcon, TreeStructureIcon } from "@phosphor-icons/react"
+import { ChartLineUpIcon, CloudIcon, CrosshairIcon, EyeIcon, ShieldCheckIcon, TreeStructureIcon } from "@phosphor-icons/react"
 import { sfx } from "@/lib/sfx"
 import type { WorkId } from "./content"
 import { logEvent } from "./log-bus"
@@ -22,7 +22,7 @@ const CARDS: Polaroid[] = [
   { id: "radar", caption: "radar, my log viewer", icon: <CrosshairIcon size={38} weight="bold" className="text-[#1B3A0A]" />, photo: "bg-[linear-gradient(160deg,#B9EE6E,#6FCC3A)]", x: 28, y: 0, r: 3, deco: "tape" },
   { id: "cycle", caption: "cycle sees things", icon: <EyeIcon size={38} weight="bold" className="text-[#1238E8]" />, photo: "bg-[linear-gradient(160deg,#D9E3FF,#93AEFF)]", x: 54, y: 3, r: -2, deco: "pin-green" },
   { id: "redes", caption: "redes lab", icon: <TreeStructureIcon size={36} weight="bold" className="text-[#1B232B]" />, photo: "bg-[linear-gradient(160deg,#E9EBEE,#C9CED4)]", x: 13, y: 48, r: 1, deco: "tape-left" },
-  { id: "design", caption: "design systems (atlas, foccodoggo)", icon: <PenNibIcon size={36} weight="bold" className="text-[#0F43FF]" />, photo: "bg-[linear-gradient(160deg,#EEF2FF,#DDE5FF)]", x: 42, y: 52, r: -4 },
+  { id: "cloud", caption: "cloud, next stop", icon: <CloudIcon size={38} weight="bold" className="text-[#0F43FF]" />, photo: "bg-[linear-gradient(160deg,#EAF6FF,#9FD4FF)]", x: 42, y: 52, r: -4 },
   { id: "firewall", caption: "deny by default", icon: <ShieldCheckIcon size={36} weight="bold" className="text-[#B5121B]" />, photo: "bg-[linear-gradient(160deg,#FFD9D3,#FF8C7A)]", x: 74, y: 40, r: 6 },
 ]
 

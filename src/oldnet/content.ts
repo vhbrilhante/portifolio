@@ -18,11 +18,12 @@ export interface LogLine {
 export const LOG_SEED: LogLine[] = [
   { when: "2026-12-15", level: "INFO", scope: "cambridge", msg: "linguaskill issued · cefr b2 · listening c1" },
   { when: "now", level: "INFO", scope: "seduc-ro", msg: "network intern · infrastructure and networking" },
-  { when: "now", level: "INFO", scope: "atlas", msg: "ui/ux and marketing lead" },
   { when: "now", level: "INFO", scope: "afya", msg: "computer science · 50% done · graduating 2028" },
   { when: "now", level: "DEBUG", scope: "radar", msg: "building my own log viewer" },
   { when: "now", level: "DEBUG", scope: "cycle", msg: "computer vision side project" },
-  { when: "2022", level: "INFO", scope: "photoshop", msg: "first edits, on a phone, at 15" },
+  { when: "now", level: "INFO", scope: "elastic", msg: "grafana + elasticsearch on azure" },
+  { when: "now", level: "INFO", scope: "edge-fw", msg: "firewall policy and vpn" },
+  { when: "next", level: "DEBUG", scope: "cloud", msg: "heading there, one subnet at a time" },
   { when: "always", level: "WARN", scope: "coffee", msg: "usage above threshold (p99)" },
 ]
 
@@ -36,7 +37,6 @@ export interface Company {
 
 /** "worked with" da barra lateral: o card de vidro que abre no hover. */
 export const COMPANIES: Company[] = [
-  { id: "atlas", name: "atlas", role: "ui/ux and marketing lead · now", note: "Screens, flows, brand and marketing for my college’s junior company.", logo: "atlas" },
   { id: "seduc", name: "seduc-ro", role: "network intern · now", note: "Infrastructure and networking for Rondônia’s education department.", logo: "seduc" },
   { id: "afya", name: "afya", role: "computer science · 2025 → 2028", note: "Halfway through the degree at Afya São Lucas, in Porto Velho.", logo: "afya" },
   { id: "cambridge", name: "cambridge", role: "linguaskill · b2", note: "Listening at C1, reading and speaking at B2.", logo: "cambridge" },
@@ -49,10 +49,10 @@ export const PETALS = [
   { label: "Network fundamentals", level: "working" },
   { label: "Hyperconvergence (HCI)", level: "basics" },
   { label: "Computer vision", level: "basics" },
-  { label: "UI/UX & design systems", level: "solid" },
+  { label: "Cloud · Azure", level: "learning" },
 ] as const
 
-export type WorkId = "observability" | "radar" | "cycle" | "firewall" | "redes" | "design"
+export type WorkId = "observability" | "radar" | "cycle" | "firewall" | "redes" | "cloud"
 
 export const WORK_TABS: { id: WorkId; label: string }[] = [
   { id: "observability", label: "observability" },
@@ -60,7 +60,7 @@ export const WORK_TABS: { id: WorkId; label: string }[] = [
   { id: "cycle", label: "cycle" },
   { id: "firewall", label: "firewall & vpn" },
   { id: "redes", label: "redes lab" },
-  { id: "design", label: "design" },
+  { id: "cloud", label: "cloud" },
 ]
 
 export const LINGUASKILL = [
@@ -75,6 +75,6 @@ export const BADGES = [
   { top: "best viewed", bottom: "at 1920px", cls: "badge-paper" },
   { top: "logs by", bottom: "elastic", cls: "badge-term" },
   { top: "grafana", bottom: "powered", cls: "badge-orange" },
-  { top: "made in", bottom: "figma", cls: "badge-blue" },
+  { top: "ping me", bottom: "0% loss", cls: "badge-blue" },
   { top: "no cookies", bottom: "just coffee", cls: "badge-lime" },
 ]

@@ -236,32 +236,52 @@ function Redes() {
   )
 }
 
-function Design() {
-  const sw = [["brand", "#0F43FF"], ["lime", "#C6F36B"], ["ink", "#1B232B"], ["card", "#F7F7F7"]]
+/* para onde estou indo: rascunho de estudo de uma rede hub-and-spoke na Azure */
+function Cloud() {
+  const boxes = [
+    { id: "onprem", x: 70, y: 100, w: 112, l: "on-prem", sub: "local network", c: "#3A4752" },
+    { id: "hub", x: 330, y: 100, w: 150, l: "hub vnet", sub: "firewall · vpn gw", c: "#0F43FF" },
+    { id: "app", x: 590, y: 34, w: 120, l: "app subnet", sub: "nsg", c: "#2F8FD8" },
+    { id: "data", x: 590, y: 100, w: 120, l: "data subnet", sub: "private", c: "#2F8FD8" },
+    { id: "mon", x: 590, y: 166, w: 120, l: "monitoring", sub: "grafana · elastic", c: "#2FAE5F" },
+  ]
+  const at = (id: string) => boxes.find((b) => b.id === id)!
+  const links: [string, string, string][] = [["onprem", "hub", "#9BF36B"], ["hub", "app", "#5CC8FF"], ["hub", "data", "#5CC8FF"], ["hub", "mon", "#F5C04A"]]
   return (
-    <Window title="design system · tokens" right="atlas, foccodoggo" note="[ real case: atlas brand and the foccodoggo design system ]">
-      <div className="grid h-full grid-cols-2 gap-3 sm:grid-cols-[1.2fr_1fr]">
-        <div className="grid grid-cols-2 gap-2">
-          {sw.map(([n, c], i) => (
-            <motion.div key={n} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }} className="rounded-lg bg-[#1B2026] p-2">
-              <div className="h-12 rounded-md sm:h-16" style={{ background: c }} />
-              <div className="mt-1.5 flex justify-between font-term text-[10.5px]"><span>{n}</span><span className="text-[#7C8B98]">{c}</span></div>
-            </motion.div>
-          ))}
-        </div>
-        <div className="flex flex-col justify-between gap-2 rounded-lg bg-[#F7F7F7] p-3 text-[#1B232B]">
-          <div className="font-head text-[26px] leading-none font-semibold tracking-tight sm:text-[34px]">Aa</div>
-          <div className="text-[11px] text-sub">rubik · inter · poppins · caveat</div>
-          <span className="glossy self-start rounded-full px-3.5 py-2 text-[12px] font-semibold">see work</span>
-          <span className="lime-gloss self-start rounded-full px-2 py-[1px] font-label text-[10px] font-semibold">new!</span>
-        </div>
-      </div>
+    <Window title="cloud · hub and spoke" right="azure · study sketch" note="[ cloud is where I’m heading: a study sketch, not a production network ]">
+      <svg viewBox="0 0 720 200" className="h-[190px] w-full sm:h-[260px]">
+        <motion.rect x="240" y="8" width="470" height="186" rx="16" fill="none" stroke="#2F8FD8" strokeDasharray="6 6" initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} />
+        <text x="256" y="28" fill="#5CC8FF" fontSize="11" fontFamily="JetBrains Mono, monospace">azure region</text>
+        {links.map(([p, q, c], i) => {
+          const A = at(p), B = at(q)
+          const d = `M${A.x + A.w / 2},${A.y} L${B.x - B.w / 2},${B.y}`
+          return (
+            <g key={i}>
+              <motion.path d={d} stroke="#3A4752" strokeWidth="2" strokeDasharray={i === 0 ? "5 5" : undefined} fill="none" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.2 + i * 0.12, duration: 0.5 }} />
+              <circle r="4" fill={c}>
+                <animateMotion dur={`${1.4 + i * 0.25}s`} repeatCount="indefinite" path={d} />
+              </circle>
+            </g>
+          )
+        })}
+        {renderBoxes(boxes)}
+      </svg>
     </Window>
   )
 }
 
+function renderBoxes(boxes: { id: string; x: number; y: number; w: number; l: string; sub: string; c: string }[]) {
+  return boxes.map((b, i) => (
+    <motion.g key={b.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.08, type: "spring" }}>
+      <rect x={b.x - b.w / 2} y={b.y - 22} width={b.w} height="44" rx="9" fill="#1B2026" stroke={b.c} />
+      <text x={b.x} y={b.y - 2} textAnchor="middle" fill="#E6EDF3" fontSize="12" fontWeight="700" fontFamily="JetBrains Mono, monospace">{b.l}</text>
+      <text x={b.x} y={b.y + 13} textAnchor="middle" fill="#7C8B98" fontSize="10" fontFamily="JetBrains Mono, monospace">{b.sub}</text>
+    </motion.g>
+  ))
+}
+
 const PANELS: Record<WorkId, () => ReactNode> = {
-  observability: Observability, radar: Radar, cycle: Cycle, firewall: Firewall, redes: Redes, design: Design,
+  observability: Observability, radar: Radar, cycle: Cycle, firewall: Firewall, redes: Redes, cloud: Cloud,
 }
 
 export function WorkTray({ tab, setTab }: { tab: WorkId; setTab: (id: WorkId) => void }) {
