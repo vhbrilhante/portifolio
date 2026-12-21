@@ -14,7 +14,7 @@ function useSfxOn() {
 }
 
 /** Barra do topo, igual em todas as abas. O ▶ marca a aba atual. */
-export function TopBar({ current = "work", dark = false }: { current?: "work" | "trips"; dark?: boolean }) {
+export function TopBar({ current = "work" }: { current?: "work" | "trips" }) {
   const lang = useLang()
   const c = COPY[lang]
   const on = useSfxOn()
@@ -22,21 +22,21 @@ export function TopBar({ current = "work", dark = false }: { current?: "work" | 
     const here = id === current
     return (
       <span className={className}>
-        {here && <><span className={cn("text-[10px]", dark ? "text-white" : "text-ink-2")}>▶</span>{" "}</>}
+        {here && <><span className="text-[10px] text-ink-2">▶</span>{" "}</>}
         <a
           href={href} aria-current={here ? "page" : undefined}
-          className={cn("underline underline-offset-2", here ? (dark ? "text-white" : "text-ink-2") : dark ? "text-[#a3a3a3] hover:text-white" : "text-[#757575] hover:text-ink-2")}
+          className={cn("underline underline-offset-2", here ? "text-ink-2" : "text-muted hover:text-ink-2")}
         >{label}</a>
       </span>
     )
   }
-  const chip = dark ? "bg-[#1f1f1f] text-[#ececec] hover:bg-[#2c2c2c]" : "bg-[#ececec] text-ink-2 hover:bg-[#e2e2e2]"
+  const chip = "bg-chip text-ink-2 hover:bg-chip-2"
   return (
     <header className="relative z-10 flex h-[84px] items-center justify-between px-5 md:h-[108px] md:px-[120px]">
       <a href="#" aria-label="vh" className="block w-[30px] transition-transform hover:rotate-[20deg]">
-        <VhLogo className="h-[26px] w-[30px]" />
+        <VhLogo className="h-[26px] w-[30px] text-accent" />
       </a>
-      <p className={cn("font-label text-[14px]", dark ? "text-[#a3a3a3]" : "text-[#6a6a6a]")}>
+      <p className="font-label text-[14px] text-muted">
         <span className="hidden sm:inline">{c.openTo} </span>
         {tab("work", "#work", c.work, "hidden sm:inline")}
         <span className="hidden sm:inline"> {c.and} </span>

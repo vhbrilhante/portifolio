@@ -19,7 +19,7 @@ pelo workflow `.github/workflows/deploy-pages.yml`. Uma vez só: em
 ## Abas
 
 - `/`: a home "town" (`src/town/`)
-- `#trips`: o journal de viagens em 3D (`src/trips/`)
+- `#trips`: o journal de viagens em 3D (`src/trips/`), que segue o tema claro/escuro do site
 
 ### Trocar as páginas do journal
 

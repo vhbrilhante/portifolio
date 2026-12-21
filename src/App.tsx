@@ -13,5 +13,5 @@ const subscribe = (f: () => void) => {
 export default function App() {
   const trips = useSyncExternalStore(subscribe, () => location.hash.startsWith("#trips"))
   if (!trips) return <TownPage />
-  return <Suspense fallback={<div className="min-h-dvh bg-[#0b0b0b]" />}><TripsPage /></Suspense>
+  return <Suspense fallback={<div className="min-h-dvh bg-paper" />}><TripsPage /></Suspense>
 }

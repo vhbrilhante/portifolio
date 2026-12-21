@@ -229,7 +229,7 @@ export class Book {
     key.position.set(-13, 12, 24)
     key.castShadow = true
     key.shadow.mapSize.setScalar(this.el.clientWidth < 700 ? 1024 : 2048)
-    Object.assign(key.shadow.camera, { left: -15, right: 15, top: 13, bottom: -13, near: 5, far: 60 })
+    Object.assign(key.shadow.camera, { left: -15, right: 15, top: 13, bottom: -13, near: 5, far: 70 })
     key.shadow.bias = -0.0006
     key.shadow.normalBias = 0.02
     key.shadow.radius = 5
@@ -238,6 +238,11 @@ export class Book {
     const rim = new THREE.DirectionalLight("#ffffff", 0.8)
     rim.position.set(4, 8, -14)
     this.scene.add(key, fill, rim, new THREE.AmbientLight("#fff", 0.55))
+    // parede invisível atrás do caderno: só recebe a sombra, sobre a cor do tema
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(90, 60), new THREE.ShadowMaterial({ opacity: 0.1 }))
+    wall.position.z = -6.5
+    wall.receiveShadow = true
+    this.scene.add(wall)
   }
 
   private texture(url: string, use: (t: THREE.Texture) => void) {
