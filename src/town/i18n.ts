@@ -28,7 +28,7 @@ export function useLang() {
   return lang
 }
 
-export type WorkCard = { id: string; title: string; tag: string; desc: string }
+export type WorkCard = { id: string; title: string; tag: string; desc: string; /** site ou repositório público */ href?: string }
 
 type Copy = {
   openTo: string; work: string; and: string; logs: string; sound: (on: boolean) => string
@@ -57,7 +57,7 @@ export const COPY: Record<Lang, Copy> = {
     openTo: "open to", work: "work", and: "and", logs: "logs",
     sound: (on) => `sound [${on ? "on" : "off"}]`,
     hero: {
-      l1a: "Hey, it’s Victor B.", l1b: "Halfway through CS,",
+      l1a: "Hey, I’m Victor Brilhante.", l1b: "Halfway through CS,",
       l2a: "I’m a Porto Velho-", l2hidden: "based", l2b: "infra nerd",
       sticky: ["open to", "cloud roles"],
       l3a: "and network", l4a: "intern", l3b: "watching systems that", l4b: "can’t afford to go down.",
@@ -94,10 +94,12 @@ export const COPY: Record<Lang, Copy> = {
       resume: "resume", resumeValue: "on request",
     },
     cards: [
+      { id: "radar", title: "radar enchant", tag: "team project", desc: "A live 3D globe of the traffic hitting our server: HTTP requests in blue, SSH break-in attempts in red. Apache and SSH logs go through Loki, and no IP is ever published.", href: "https://radarenchant.infinitymais.com.br" },
+      { id: "qiq", title: "qiq-wire", tag: "build", desc: "A packet sniffer written from scratch in Python. Raw sockets and hand-made parsers for Ethernet, IPv4, TCP, UDP and DNS, to see how each layer really works.", href: "https://github.com/vhbrilhante/QIQ-WIRE" },
+      { id: "redes", title: "redes lab", tag: "project", desc: "A study site for 49 network protocols: where each one came from, the problem it solved, and a topology editor where you can ping between VLANs." },
+      { id: "cicle", title: "cicle", tag: "team project", desc: "Waste sorting with a human in the loop: the camera guesses the material, the worker confirms or corrects it. A high-fidelity prototype, with accessibility settings saved on each badge.", href: "https://vhbrilhante.github.io/cicle/" },
+      { id: "pangiz", title: "pangiz", tag: "build", desc: "A personal finance app that answers one question: how much can I invest, and in which month? Next.js, with a tested projection engine. Bank data is still sample data.", href: "https://vhbrilhante.github.io/pangiz/" },
       { id: "observability", title: "observability", tag: "experience", desc: "A log stack with Grafana, Elasticsearch and Azure, so the team stops reading raw logs and starts seeing patterns." },
-      { id: "radar", title: "radar", tag: "build", desc: "My own log viewer: tail, filter and search without opening five tabs." },
-      { id: "redes", title: "redes lab", tag: "project", desc: "A study site for network protocols: where each one came from, the problem it solved, and a topology editor to try it." },
-      { id: "cycle", title: "cycle", tag: "build", desc: "A computer vision side project. It recognises things, and today it recognised me." },
       { id: "experiments", title: "experiments", tag: "for fun", desc: "A catfish, a manta ray and a chibi network mascot I design and build with Claude, mostly for fun." },
       { id: "firewall", title: "firewall & vpn", tag: "experience", desc: "Firewall policy and VPN setup: who can reach what, and through which tunnel." },
     ],
@@ -118,7 +120,7 @@ export const COPY: Record<Lang, Copy> = {
     openTo: "aberto a", work: "trabalho", and: "e", logs: "logs",
     sound: (on) => `som [${on ? "on" : "off"}]`,
     hero: {
-      l1a: "Oi, aqui é o Victor B.", l1b: "Na metade de CC,",
+      l1a: "Oi, sou Victor Brilhante.", l1b: "Na metade de CC,",
       l2a: "sou infra nerd de Porto", l2hidden: "Velho", l2b: "e",
       sticky: ["aberto a", "vagas de cloud"],
       l3a: "estagiário", l4a: "de redes", l3b: "de olho em sistemas que", l4b: "não podem cair.",
@@ -155,10 +157,12 @@ export const COPY: Record<Lang, Copy> = {
       resume: "currículo", resumeValue: "sob pedido",
     },
     cards: [
+      { id: "radar", title: "radar enchant", tag: "projeto em equipe", desc: "Um globo 3D com o tráfego chegando ao nosso servidor ao vivo: acessos HTTP em azul, tentativas de invasão por SSH em vermelho. Os logs do Apache e do SSH passam pelo Loki, e nenhum IP é publicado.", href: "https://radarenchant.infinitymais.com.br" },
+      { id: "qiq", title: "qiq-wire", tag: "projeto pessoal", desc: "Um sniffer de pacotes feito do zero em Python. Raw sockets e parsers escritos à mão para Ethernet, IPv4, TCP, UDP e DNS, pra ver como cada camada funciona de verdade.", href: "https://github.com/vhbrilhante/QIQ-WIRE" },
+      { id: "redes", title: "redes lab", tag: "projeto", desc: "Um site de estudo com 49 protocolos de rede: de onde cada um veio, o problema que resolveu e um editor de topologia onde dá pra pingar entre VLANs." },
+      { id: "cicle", title: "cicle", tag: "projeto em equipe", desc: "Triagem de resíduos com confirmação humana: a câmera sugere o material e o triador confirma ou corrige. Protótipo de alta fidelidade, com a acessibilidade de cada pessoa salva no crachá.", href: "https://vhbrilhante.github.io/cicle/" },
+      { id: "pangiz", title: "pangiz", tag: "projeto pessoal", desc: "Um app de finanças que responde uma pergunta: quanto posso investir, e em que mês? Next.js, com um motor de projeção testado. Os dados de banco ainda são de exemplo.", href: "https://vhbrilhante.github.io/pangiz/" },
       { id: "observability", title: "observabilidade", tag: "experiência", desc: "Uma stack de logs com Grafana, Elasticsearch e Azure, pra equipe parar de ler log cru e começar a ver padrões." },
-      { id: "radar", title: "radar", tag: "projeto pessoal", desc: "Meu próprio visualizador de logs: tail, filtro e busca sem abrir cinco abas." },
-      { id: "redes", title: "redes lab", tag: "projeto", desc: "Um site de estudo de protocolos de rede: de onde cada um veio, o problema que resolveu e um editor de topologia pra testar." },
-      { id: "cycle", title: "cycle", tag: "projeto pessoal", desc: "Um projeto de visão computacional. Ele reconhece coisas, e hoje me reconheceu." },
       { id: "experiments", title: "experimentos", tag: "por diversão", desc: "Uma pirarara, uma arraia e um mascote chibi de redes que eu desenho e construo com o Claude, mais por diversão." },
       { id: "firewall", title: "firewall e vpn", tag: "experiência", desc: "Política de firewall e VPN: quem acessa o quê, e por qual túnel." },
     ],

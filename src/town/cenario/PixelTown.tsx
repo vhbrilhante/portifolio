@@ -310,27 +310,3 @@ export function PixelTown({ night, onOpenNoc, labels }: {
     </div>
   )
 }
-
-/* ───────── nuvens ───────── */
-const BOLHAS = [[7, 9, 4], [13, 6, 5], [20, 7, 5], [26, 9, 4]]
-const NUVEM = (() => {
-  const dentro = (x: number, y: number) => y <= 12 && (BOLHAS.some(([cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r + 1) || (y >= 9 && x >= 5 && x <= 28))
-  let cheio = "", borda = ""
-  for (let y = 0; y < 14; y++) for (let x = 0; x < 34; x++) {
-    if (!dentro(x, y)) continue
-    const naBorda = !dentro(x - 1, y) || !dentro(x + 1, y) || !dentro(x, y - 1) || !dentro(x, y + 1)
-    if (naBorda) borda += `M${x} ${y}h1v1h-1z`
-    else cheio += `M${x} ${y}h1v1h-1z`
-  }
-  return { cheio, borda: `${borda}M10 9h3v1h-3zM18 5h2v1h-2z` }
-})()
-
-/** Nuvem na mesma grade do rodapé: `px` é o tamanho de cada pixel de arte. */
-export function PixelCloud({ px = 2, className }: { px?: number; className?: string }) {
-  return (
-    <svg viewBox="0 0 34 14" width={34 * px} height={14 * px} shapeRendering="crispEdges" className={className} aria-hidden="true">
-      <path d={NUVEM.cheio} fill="var(--t-fill)" />
-      <path d={NUVEM.borda} fill="var(--t-cloud)" />
-    </svg>
-  )
-}

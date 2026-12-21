@@ -180,15 +180,10 @@
 /* nuvens flutuam devagar de um lado ao outro */
 .t-cloud { animation: t-drift linear infinite alternate; }
 @keyframes t-drift { from { transform: translateX(-60px) } to { transform: translateX(60px) } }
-.t-bob { animation: t-bob 7s ease-in-out infinite; }
-@keyframes t-bob { 50% { transform: translate(14px, -4px) } }
 
 .t-caret { animation: t-blink 1s steps(2, jump-none) infinite; }
-.t-detect { animation: t-scan 2.8s ease-in-out infinite; }
-@keyframes t-scan { 0%, 100% { opacity: 1 } 45% { opacity: .55 } }
 .t-tunnel { background: none; animation: t-dash 1s linear infinite; }
 @keyframes t-dash { to { border-color: var(--color-brand) } }
 
 @media (prefers-reduced-motion: reduce) {
-  .t-cloud, .t-bob, .t-detect { animation: none !important; }
 }

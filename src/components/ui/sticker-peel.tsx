@@ -79,6 +79,10 @@ export interface StickerPeelProps {
   ariaLabel?: string
   /** Size of the sticker inside its stage, where 1 is the fitted size. */
   scale?: number
+  /** How far, in px, the lifted sheet may be drawn outside the stage before the canvas cuts it. Defaults to 0. */
+  bleed?: number
+  /** Tilt of the sticker in degrees. The pull keeps following the pointer. Defaults to 0. */
+  tilt?: number
   /** Stage colour. */
   background?: string
   /** Colour of the dot grid on the stage. */
@@ -155,6 +159,7 @@ interface Opts {
   scale: number
   controls: boolean
   disabled: boolean
+  bleed: number
 }
 
 interface Hooks {
@@ -216,6 +221,8 @@ function createEngine(canvas: HTMLCanvasElement, hooks: Hooks, initial: Opts, st
   let cx = 0
   let cy = 0
   let S = 0
+  /* extra canvas around the stage, only while the sheet is off the surface */
+  let edge = 0
   let hh = 0
   let D = 1
   let tex: Tex | null = null
@@ -714,7 +721,7 @@ function createEngine(canvas: HTMLCanvasElement, hooks: Hooks, initial: Opts, st
   /* ---------- drawing ---------- */
 
   function base(c: CanvasRenderingContext2D, sc: number) {
-    c.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * cx, dpr * cy)
+    c.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * (cx + edge), dpr * (cy + edge))
   }
 
   function band(c: CanvasRenderingContext2D, nx: number, ny: number, lo: number, hi: number) {
@@ -905,8 +912,25 @@ function createEngine(canvas: HTMLCanvasElement, hooks: Hooks, initial: Opts, st
     }
   }
 
+  function fitCanvas() {
+    canvas.width = Math.max(1, Math.round((W + 2 * edge) * dpr))
+    canvas.height = Math.max(1, Math.round((H + 2 * edge) * dpr))
+    lift.width = canvas.width
+    lift.height = canvas.height
+    low.width = Math.max(1, Math.ceil(canvas.width / LOW))
+    low.height = Math.max(1, Math.ceil(canvas.height / LOW))
+    canvas.style.left = canvas.style.top = `${-edge}px`
+    canvas.style.width = `${W + 2 * edge}px`
+    canvas.style.height = `${H + 2 * edge}px`
+  }
+
   function render() {
     if (!ctx) return
+    const want = mode === "stuck" || mode === "gone" ? 0 : Math.max(0, opt.bleed)
+    if (want !== edge) {
+      edge = want
+      fitCanvas()
+    }
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.globalAlpha = 1
     ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -953,7 +977,7 @@ function createEngine(canvas: HTMLCanvasElement, hooks: Hooks, initial: Opts, st
     }
     if (demoOn) {
       /* the demo's stand-in pointer */
-      ctx.setTransform(dpr, 0, 0, dpr, dpr * cx, dpr * cy)
+      ctx.setTransform(dpr, 0, 0, dpr, dpr * (cx + edge), dpr * (cy + edge))
       const r = demoDown ? 6.5 : 8
       ctx.shadowColor = "rgba(22, 22, 40, 0.28)"
       ctx.shadowBlur = 6 * dpr
@@ -1402,12 +1426,7 @@ function createEngine(canvas: HTMLCanvasElement, hooks: Hooks, initial: Opts, st
     W = w
     H = h
     dpr = nd
-    canvas.width = Math.max(1, Math.round(W * dpr))
-    canvas.height = Math.max(1, Math.round(H * dpr))
-    lift.width = canvas.width
-    lift.height = canvas.height
-    low.width = Math.max(1, Math.ceil(canvas.width / LOW))
-    low.height = Math.max(1, Math.ceil(canvas.height / LOW))
+    fitCanvas()
     const old = S
     layout()
     if (old !== S || !tex) {
@@ -1570,6 +1589,8 @@ export function StickerPeel({
   hint = "Pull an edge to lift it. Hover to catch the light.",
   ariaLabel = "Sticker",
   scale = 1,
+  bleed = 0,
+  tilt = 0,
   background = "#f2f2f4",
   grid = "#e1e1e7",
   ink = "#1c1c1e",
@@ -1623,6 +1644,7 @@ export function StickerPeel({
     scale,
     controls,
     disabled,
+    bleed,
   }
   const optsRef = React.useRef(opts)
   optsRef.current = opts
@@ -1773,10 +1795,18 @@ export function StickerPeel({
     const root = rootRef.current
     const en = engineRef.current
     if (!root || !en) return { x: 0, y: 0 }
+    /* the box of a tilted stage is wider than the stage, so measure from its middle and turn the pointer back */
     const r = root.getBoundingClientRect()
     const c = en.center()
-    const k = r.width > 0 && c.w > 0 ? c.w / r.width : 1
-    return { x: (e.clientX - r.left) * k - c.x, y: (e.clientY - r.top) * k - c.y }
+    const a = (tilt * Math.PI) / 180
+    const w = c.w * Math.abs(Math.cos(a)) + root.clientHeight * Math.abs(Math.sin(a))
+    const k = r.width > 0 && w > 0 ? w / r.width : 1
+    const dx = (e.clientX - r.left - r.width / 2) * k
+    const dy = (e.clientY - r.top - r.height / 2) * k
+    return {
+      x: dx * Math.cos(a) + dy * Math.sin(a) + c.w / 2 - c.x,
+      y: -dx * Math.sin(a) + dy * Math.cos(a) + root.clientHeight / 2 - c.y,
+    }
   }
 
   const onRootMove = (e: React.PointerEvent) => {
