@@ -8,6 +8,7 @@ import { LocalClock, Toolbar } from "@/components/ui/toolbar"
 import { installGlobalSfx } from "@/lib/sfx"
 import { asset, CAREER, CLOCK, DEGREE_PROGRESS, EMAIL, GITHUB, LINKEDIN, NAV, PROJECTS } from "@/content"
 import Resume from "@/pages/Resume"
+import TownPage from "@/town/Page"
 import OldNetHome from "@/oldnet/Home"
 
 /** Mantém a cena da pasta em 684 x 684 (medida do Figma) e escala para caber. */
@@ -181,6 +182,7 @@ function Home() {
 export default function App() {
   const route = useHashRoute()
   if (route === "") return <OldNetHome />
+  if (route.startsWith("/town")) return <TownPage />
   return <Classic isResume={route.startsWith("/resume")} />
 }
 
