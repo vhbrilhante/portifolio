@@ -31,7 +31,7 @@ export function useLang() {
 export type WorkCard = { id: string; title: string; tag: string; desc: string }
 
 type Copy = {
-  openTo: string; work: string; and: string; logs: string; sound: (on: boolean) => string
+  openTo: string; work: string; and: string; trips: string; sound: (on: boolean) => string
   hero: {
     l1a: string; l1b: string
     l2a: string; l2hidden: string; l2b: string
@@ -50,11 +50,15 @@ type Copy = {
   dock: { home: string; night: string; day: string; email: string; log: string; chat: string }
   chat: { title: string; hello: string; placeholder: string; reply: string; send: string; close: string }
   log: { title: string; close: string; empty: string }
+  journal: {
+    title: string; loading: string; error: string; hintClosed: string; hintOpen: string; canvas: string
+    open: string; flip: string; next: string; prev: string; shut: string; pages: (a: number[], n: number) => string; blank: string
+  }
 }
 
 export const COPY: Record<Lang, Copy> = {
   en: {
-    openTo: "open to", work: "work", and: "and", logs: "logs",
+    openTo: "open to", work: "work", and: "and", trips: "trips",
     sound: (on) => `sound [${on ? "on" : "off"}]`,
     hero: {
       l1a: "Hey, it’s Victor B.", l1b: "Halfway through CS,",
@@ -113,9 +117,16 @@ export const COPY: Record<Lang, Copy> = {
       reply: "Got it. Hit the button below and it goes straight to my email.", send: "send by email", close: "close",
     },
     log: { title: "victor.log · this page", close: "close", empty: "waiting for events…" },
+    journal: {
+      title: "travel journal", loading: "fetching the journal…", error: "The 3D journal needs WebGL, and this browser didn’t give me one.",
+      hintClosed: "drag to spin it, click to open", hintOpen: "drag or click a page to turn it",
+      canvas: "3D ring-bound travel journal with a jade pendant",
+      open: "open", flip: "flip", next: "next page", prev: "previous page", shut: "close",
+      pages: (a, n) => `${a.map((i) => i + 1).join("–")} / ${n}`, blank: "blank page",
+    },
   },
   pt: {
-    openTo: "aberto a", work: "trabalho", and: "e", logs: "logs",
+    openTo: "aberto a", work: "trabalho", and: "e", trips: "viagens",
     sound: (on) => `som [${on ? "on" : "off"}]`,
     hero: {
       l1a: "Oi, aqui é o Victor B.", l1b: "Na metade de CC,",
@@ -174,5 +185,12 @@ export const COPY: Record<Lang, Copy> = {
       reply: "Anotado. Clica no botão abaixo que vai direto pro meu email.", send: "enviar por email", close: "fechar",
     },
     log: { title: "victor.log · esta página", close: "fechar", empty: "esperando eventos…" },
+    journal: {
+      title: "journal de viagens", loading: "buscando o journal…", error: "O journal em 3D precisa de WebGL, e este navegador não tem.",
+      hintClosed: "arraste para girar, clique para abrir", hintOpen: "arraste ou clique na página para virar",
+      canvas: "journal de viagens em 3D, de argolas, com um pingente de jade",
+      open: "abrir", flip: "virar", next: "próxima página", prev: "página anterior", shut: "fechar",
+      pages: (a, n) => `${a.map((i) => i + 1).join("–")} / ${n}`, blank: "página em branco",
+    },
   },
 }

@@ -8,15 +8,15 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
   ArrowUpRightIcon, ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
-  ShieldCheckIcon, SpeakerHighIcon, SpeakerSlashIcon, SunIcon, XIcon,
+  ShieldCheckIcon, SunIcon, XIcon,
 } from "@phosphor-icons/react"
 import { asset, EMAIL, GITHUB, LINKEDIN } from "@/content"
 import { installGlobalSfx, sfx } from "@/lib/sfx"
 import { cn } from "@/lib/utils"
 import { logEvent, onLog } from "./log-bus"
-import { VhLogo } from "./logo"
-import { COPY, setLang, useLang, type WorkCard } from "./i18n"
+import { COPY, useLang, type WorkCard } from "./i18n"
 import { Cloud, TownScene } from "./Scene"
+import { TopBar } from "./TopBar"
 import { BorrowCardModal } from "./BorrowCard"
 import { STICKER_ART } from "./sticker-art"
 import { StickerPeel } from "@/components/ui/sticker-peel"
@@ -25,12 +25,6 @@ import { FoldToolbar } from "@/components/ui/fold-toolbar"
 const INSTAGRAM = "https://www.instagram.com/brilhantevh/"
 
 /* ───────── estado global pequeno ───────── */
-function useSfxOn() {
-  const [on, setOn] = useState(sfx.enabled)
-  useEffect(() => sfx.subscribe(setOn), [])
-  return on
-}
-
 type ThemeMode = "day" | "night" | "auto"
 
 /** Tema do rodapé: dia, noite ou auto (segue o tema do sistema). */
@@ -76,47 +70,6 @@ function keyClick() {
   const g = a.createGain(); g.gain.value = 0.22
   src.connect(f).connect(g).connect(a.destination)
   src.start(t)
-}
-
-/* ───────── barra do topo ───────── */
-function TopBar({ onLogs }: { onLogs: () => void }) {
-  const lang = useLang()
-  const c = COPY[lang]
-  const on = useSfxOn()
-  return (
-    <header className="relative z-10 flex h-[84px] items-center justify-between px-5 md:h-[108px] md:px-[120px]">
-      <a href="#" aria-label="vh" className="block w-[30px] transition-transform hover:rotate-[20deg]">
-        <VhLogo className="h-[26px] w-[30px]" />
-      </a>
-      <p className="hidden font-label text-[14px] text-[#6a6a6a] sm:block">
-        {c.openTo} <span className="text-[10px] text-ink-2">▶</span>{" "}
-        <a href="#work" className="text-ink-2 underline underline-offset-2">{c.work}</a> {c.and}{" "}
-        <button type="button" onClick={onLogs} className="cursor-pointer text-[#8c8c8c] underline underline-offset-2 hover:text-ink-2">{c.logs}</button>
-      </p>
-      <div className="flex items-center gap-2">
-        <button
-          type="button" data-sfx="1"
-          onClick={() => sfx.setEnabled(!on)}
-          className="flex cursor-pointer items-center gap-2 rounded-[2px] bg-[#ececec] px-3 py-2 font-label text-[11px] text-ink-2 transition-colors hover:bg-[#e2e2e2]"
-        >
-          {on ? <SpeakerHighIcon className="size-3.5" /> : <SpeakerSlashIcon className="size-3.5 text-[#6a6a6a]" />}
-          {c.sound(on)}
-        </button>
-        <button
-          type="button"
-          onClick={() => { setLang(lang === "en" ? "pt" : "en"); logEvent("town", `language → ${lang === "en" ? "pt" : "en"}`, "INFO") }}
-          aria-label={lang === "en" ? "Mudar para português" : "Switch to English"}
-          className="w-[38px] cursor-pointer rounded-[2px] bg-[#ececec] py-2 text-center font-label text-[11px] text-ink-2 transition-colors hover:bg-[#e2e2e2]"
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span key={lang} className="block" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -6, opacity: 0 }} transition={{ duration: 0.16 }}>
-              {lang === "en" ? "EN" : "PT"}
-            </motion.span>
-          </AnimatePresence>
-        </button>
-      </div>
-    </header>
-  )
 }
 
 /* ───────── objetos do hero ───────── */
@@ -581,6 +534,8 @@ export default function TownPage() {
   const [panel, setPanel] = useState<null | "chat" | "log">(null)
   const { mode, setMode, night } = useTheme()
   useEffect(() => installGlobalSfx(), [])
+  // vindo de outra aba por #work, a seção só existe depois de montar
+  useEffect(() => { if (location.hash === "#work") document.getElementById("work")?.scrollIntoView() }, [])
 
   return (
     <div className="min-h-dvh overflow-x-hidden bg-[#f7f7f7]">
@@ -590,7 +545,7 @@ export default function TownPage() {
             <Cloud w={c.w} />
           </div>
         ))}
-        <TopBar onLogs={() => setPanel("log")} />
+        <TopBar />
         <Hero onReceipt={() => { setReceipt(true); sfx.whoosh(); logEvent("hero", "borrow card opened", "INFO") }} />
         <BioInfo />
         <WorkGrid />
