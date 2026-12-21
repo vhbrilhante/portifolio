@@ -165,7 +165,7 @@
   font-family: var(--font-label); font-size: 11px; line-height: 14px; color: var(--color-ink-2);
   border: 1px solid #bdbdbd; border-radius: 3px; padding: 3px 9px; white-space: nowrap;
 }
-/* cores do cenário: o modo noite só troca as variáveis */
+/* cores das nuvens e do fundo do rodapé; o cenário em pixel art repete estas cores em town/cenario/PixelTown.tsx */
 .town-day {
   --t-ink: #1d2433; --t-fill: #f7f7f7; --t-soft: #c4c9d2; --t-blue: #0f43ff;
   --t-lit: #f7f7f7; --t-walk: #efefef; --t-cloud: #b9b9b9;
@@ -174,31 +174,8 @@
   --t-ink: #dfe5f0; --t-fill: #0e121b; --t-soft: #39425a; --t-blue: #7d97ff;
   --t-lit: #ffd978; --t-walk: #131826; --t-cloud: #5b6584;
 }
-.town-day .t-night-only { opacity: 0; }
-.t-night-only { transition: opacity .7s ease; }
-.town-night .t-window { fill: var(--t-lit); transition: fill .7s ease; }
-.t-window { transition: fill .7s ease; }
-.t-glow { opacity: .25; filter: blur(8px); }
-.town-day .t-glow { opacity: 0; }
-.t-star { animation: t-twinkle 3.2s ease-in-out infinite; }
-@keyframes t-twinkle { 50% { opacity: .25 } }
 
-.t-hit { cursor: pointer; }
-.t-hit:hover { filter: drop-shadow(0 0 0.5px var(--t-blue)); }
-.t-led { fill: #b9ffcf; animation: t-blink 1.6s steps(2, jump-none) infinite; }
 @keyframes t-blink { 50% { fill: transparent } }
-.t-beacon { animation: t-blink 2s steps(2, jump-none) infinite; }
-.t-signal > g { animation: t-pulse 2.4s ease-out infinite; transform-box: fill-box; }
-.t-tower:hover .t-signal > g { animation-duration: .9s; }
-@keyframes t-pulse { 0% { opacity: 0 } 30% { opacity: 1 } 100% { opacity: 0 } }
-
-/* pássaros: no hover voam para cima e para a direita, depois voltam */
-.t-flock { cursor: pointer; }
-.t-flyer { transition: transform 1.4s cubic-bezier(.3,.6,.4,1), opacity 1.4s ease; transform-box: fill-box; }
-.t-flown .t-flyer { transform: translate(260px, -300px); opacity: 0; }
-.t-wing { transform-box: fill-box; transform-origin: 50% 100%; }
-.t-flown .t-wing { animation: t-flap .14s linear infinite alternate; }
-@keyframes t-flap { to { transform: scaleY(-1) } }
 
 /* nuvens flutuam devagar de um lado ao outro */
 .t-cloud { animation: t-drift linear infinite alternate; }
@@ -213,6 +190,5 @@
 @keyframes t-dash { to { border-color: var(--color-brand) } }
 
 @media (prefers-reduced-motion: reduce) {
-  .t-cloud, .t-bob, .t-star, .t-led, .t-beacon, .t-signal > g, .t-detect, .t-packets { animation: none !important; display: initial; }
-  .t-packets { display: none; }
+  .t-cloud, .t-bob, .t-detect { animation: none !important; }
 }

@@ -2,7 +2,7 @@
  * Home "town": versão do portfólio inspirada em isablyns.vercel.app.
  * Hero grande com objetos no meio do texto (foto, post-it, recibo do
  * victor.log num envelope), bio + info, grade de trabalhos e Porto Velho em
- * traço no rodapé, com dia/noite, chat com som de teclado e EN/PT.
+ * pixel art no rodapé, com dia/noite, chat com som de teclado e EN/PT.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
@@ -16,7 +16,8 @@ import { cn } from "@/lib/utils"
 import { logEvent, onLog } from "./log-bus"
 import { VhLogo } from "./logo"
 import { COPY, setLang, useLang, type WorkCard } from "./i18n"
-import { Cloud, TownScene } from "./Scene"
+import { Cloud } from "./Scene"
+import { PixelCloud, PixelTown } from "./cenario/PixelTown"
 import { BorrowCardModal } from "./BorrowCard"
 import { STICKER_ART } from "./sticker-art"
 import { StickerPeel } from "@/components/ui/sticker-peel"
@@ -552,23 +553,23 @@ function Dock({ mode, onMode, onChat }: { mode: ThemeMode; onMode: (m: ThemeMode
 
 /* ───────── rodapé: nuvens + cidade ───────── */
 const CLOUDS = [
-  { left: "11%", top: 40, w: 34, d: 70 }, { left: "40%", top: 70, w: 52, d: 90 }, { left: "29%", top: 130, w: 62, d: 110 },
-  { left: "72%", top: 120, w: 60, d: 80 }, { left: "76%", top: 60, w: 48, d: 100 }, { left: "54%", top: 10, w: 44, d: 75 },
+  { left: "11%", top: 40, px: 2, d: 70 }, { left: "40%", top: 70, px: 2, d: 90 }, { left: "29%", top: 104, px: 2, d: 110 },
+  { left: "72%", top: 120, px: 2, d: 80 }, { left: "76%", top: 60, px: 2, d: 100 }, { left: "54%", top: 10, px: 2, d: 75 },
 ]
 
 function Town({ night, onNoc }: { night: boolean; onNoc: () => void }) {
   const t = COPY[useLang()].town
   return (
     <footer className={cn("relative mt-16 overflow-hidden transition-colors duration-700", night ? "town-night" : "town-day")} style={{ background: "var(--t-fill)" }}>
-      <div className="relative h-[220px]">
+      <div className="pointer-events-none relative z-[1] h-[220px]">
         {CLOUDS.map((c, i) => (
-          <div key={i} className="t-cloud absolute" style={{ left: c.left, top: c.top, animationDuration: `${c.d}s`, animationDelay: `${-i * 9}s` }}>
-            <Cloud w={c.w} className="transition-transform duration-300 hover:-translate-y-1.5" />
+          <div key={i} className="t-cloud pointer-events-auto absolute" style={{ left: c.left, top: c.top, animationDuration: `${c.d}s`, animationDelay: `${-i * 9}s` }}>
+            <PixelCloud px={c.px} className="transition-transform duration-300 hover:-translate-y-1.5" />
           </div>
         ))}
       </div>
-      <div className="relative -mt-[110px] h-[300px] sm:h-[400px] lg:h-[520px]">
-        <TownScene onOpenNoc={onNoc} labels={t} />
+      <div className="relative -mt-[110px]">
+        <PixelTown night={night} onOpenNoc={onNoc} labels={t} />
       </div>
       <div className="h-20" aria-hidden="true" />
     </footer>
