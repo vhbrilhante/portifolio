@@ -86,7 +86,7 @@ function SignPad({ strokes, setStrokes }: { strokes: [number, number][][]; setSt
   )
 }
 
-const cell = "border-b border-[#cfcfcf]"
+const cell = "border-b border-[#cfcfcf] dark:border-[#bdb9ae]"
 
 function Front({ sigs, strokes, setStrokes, signed }: {
   sigs: Sig[]; strokes: [number, number][][]; setStrokes: (s: [number, number][][]) => void; signed: boolean
@@ -97,9 +97,9 @@ function Front({ sigs, strokes, setStrokes, signed }: {
     <div className="flex h-full flex-col px-[18px] pt-4 pb-3 font-term text-[12px] text-[#2a2a2a]">
       <div className="flex justify-between leading-[15px]"><span>004.6<br />b</span><span>c.1</span></div>
       <div className="mt-2 ml-5 border-b border-[#bdbdbd] pb-0.5 text-[12.5px]">victor brilhante</div>
-      <div className="text-[8.5px] tracking-[0.04em] text-[#666]">{c.author}</div>
+      <div className="text-[8.5px] tracking-[0.04em] text-[#5c5c5c]">{c.author}</div>
       <div className="mt-1 ml-5 border-b border-[#bdbdbd] pb-0.5 text-[12.5px]">{c.title}</div>
-      <div className="text-[8.5px] tracking-[0.04em] text-[#666]">{c.titleLabel}</div>
+      <div className="text-[8.5px] tracking-[0.04em] text-[#5c5c5c]">{c.titleLabel}</div>
       <div className="mt-2.5 grid grid-cols-[64px_1fr] border-y-2 border-[#9a9a9a] text-[9px] tracking-[0.04em] text-[#555]">
         <span className="border-r border-[#9a9a9a] py-1 text-center">{c.date}</span>
         <span className="py-1 text-center">{c.name}</span>
@@ -121,7 +121,7 @@ function Front({ sigs, strokes, setStrokes, signed }: {
           ]
         })}
       </div>
-      <div className="pt-2 text-[8.5px] tracking-[0.04em] text-[#666]">{c.total} {filled}</div>
+      <div className="pt-2 text-[8.5px] tracking-[0.04em] text-[#5c5c5c]">{c.total} {filled}</div>
     </div>
   )
 }
@@ -254,13 +254,13 @@ export function BorrowCardModal({ origin, kicker, onClosed }: { origin: HTMLElem
     }
   }
 
-  const face = "absolute inset-0 rounded-[4px] bg-[#f8f7f3] shadow-[0_18px_34px_-22px_rgba(0,0,0,.5),0_0_0_1px_rgba(0,0,0,.07)] [backface-visibility:hidden]"
+  const face = "absolute inset-0 rounded-[4px] bg-sheet shadow-[0_18px_34px_-22px_rgba(0,0,0,.5),0_0_0_1px_rgba(0,0,0,.07)] [backface-visibility:hidden]"
   const ui = cn("transition-opacity duration-200 starting:opacity-0", closing && "pointer-events-none opacity-0")
 
   return (
     <div role="dialog" aria-modal="true" aria-label={kicker + " victor brilhante"} className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden" onClick={() => void close()}>
-      <motion.div className="absolute inset-0 bg-[#f7f7f7]/85 backdrop-blur-[6px]" style={{ opacity: veil }} />
-      <button ref={closeBtn} type="button" data-sfx="1" onClick={(e) => { e.stopPropagation(); void close() }} aria-label={c.close} className={cn("absolute right-5 top-5 z-10 grid size-10 cursor-pointer place-items-center rounded-[8px] text-[#6b6b6b] hover:bg-black/5 hover:text-ink-2", ui)}>
+      <motion.div className="absolute inset-0 bg-paper/85 backdrop-blur-[6px]" style={{ opacity: veil }} />
+      <button ref={closeBtn} type="button" data-sfx="1" onClick={(e) => { e.stopPropagation(); void close() }} aria-label={c.close} className={cn("absolute right-5 top-5 z-10 grid size-10 cursor-pointer place-items-center rounded-[8px] text-muted hover:bg-ink-2/10 hover:text-ink-2", ui)}>
         <XIcon className="size-5" />
       </button>
       <div ref={box} className="relative shrink-0" style={{ width: ENV_W * fit, height: STAGE_H * fit }}>
@@ -303,14 +303,14 @@ export function BorrowCardModal({ origin, kicker, onClosed }: { origin: HTMLElem
         </motion.div>
       </div>
       <div className={cn("relative mt-5 flex gap-2", ui)} onClick={(e) => e.stopPropagation()}>
-        <button type="button" onClick={undo} aria-label={c.undo} title={c.undo} className="grid size-9 cursor-pointer place-items-center rounded-[6px] bg-[#e6e6e6] text-[#555] hover:bg-[#dcdcdc]">
+        <button type="button" onClick={undo} aria-label={c.undo} title={c.undo} className="grid size-9 cursor-pointer place-items-center rounded-[6px] bg-chip text-soft hover:bg-chip-2">
           <ArrowCounterClockwiseIcon className="size-4" />
         </button>
-        <button type="button" onClick={confirm} disabled={!strokes.length || signed} aria-label={c.done} title={c.done} className="grid size-9 cursor-pointer place-items-center rounded-[6px] bg-[#e6e6e6] text-[#555] hover:bg-[#dcdcdc] disabled:cursor-default disabled:opacity-50">
+        <button type="button" onClick={confirm} disabled={!strokes.length || signed} aria-label={c.done} title={c.done} className="grid size-9 cursor-pointer place-items-center rounded-[6px] bg-chip text-soft hover:bg-chip-2 disabled:cursor-default disabled:opacity-50">
           <CheckIcon className="size-4" />
         </button>
       </div>
-      <p className={cn("relative mt-2 px-6 text-center font-label text-[12px] text-[#6b6b6b]", ui)} onClick={(e) => e.stopPropagation()}>{signed ? c.hintSigned : c.hint}</p>
+      <p className={cn("relative mt-2 px-6 text-center font-label text-[12px] text-muted", ui)} onClick={(e) => e.stopPropagation()}>{signed ? c.hintSigned : c.hint}</p>
     </div>
   )
 }

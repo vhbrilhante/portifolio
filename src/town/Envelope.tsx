@@ -34,17 +34,17 @@ function EnvelopeFront({ kicker }: { kicker: string }) {
     <div className="pointer-events-none absolute inset-0 z-30">
       <svg viewBox={`0 0 ${ENV_W} ${ENV_H}`} className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
         <defs>
-          <linearGradient id={`${id}papel`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6f1e4" /><stop offset="1" stopColor="#ece4d1" /></linearGradient>
-          <linearGradient id={`${id}base`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f8f4e9" /><stop offset="1" stopColor="#f1eadb" /></linearGradient>
+          <linearGradient id={`${id}papel`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--c-env-2)" /><stop offset="1" stopColor="var(--c-env-4)" /></linearGradient>
+          <linearGradient id={`${id}base`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--c-env-1)" /><stop offset="1" stopColor="var(--c-env-3)" /></linearGradient>
         </defs>
         {/* as duas laterais, com o decote por onde a ficha entra */}
         <path d="M0 9Q0 1 7 3L180 54Q190 57 200 54L373 3Q380 1 380 9V226Q380 236 370 236H10Q0 236 0 226Z" fill={`url(#${id}papel)`} />
-        <path d="M0 9Q0 1 7 3L180 54Q190 57 200 54L373 3Q380 1 380 9" fill="none" stroke="#fffdf6" strokeWidth="1.5" />
+        <path d="M0 9Q0 1 7 3L180 54Q190 57 200 54L373 3Q380 1 380 9" fill="none" stroke="var(--c-env-edge)" strokeWidth="1.5" />
         {/* aba de baixo, dobrada por cima das laterais */}
-        <path d="M3 233L174 101Q190 89 206 101L377 233Q374 236 370 236H10Q6 236 3 233Z" fill={`url(#${id}base)`} stroke="#d9ceb4" strokeWidth="1" />
+        <path d="M3 233L174 101Q190 89 206 101L377 233Q374 236 370 236H10Q6 236 3 233Z" fill={`url(#${id}base)`} stroke="var(--c-env-line)" strokeWidth="1" />
       </svg>
       <div className="absolute inset-x-0 bottom-[18px] flex flex-col items-center text-center">
-        <span className="font-label text-[13px] leading-[18px] text-[#8a7f68]">{kicker}</span>
+        <span className="font-label text-[13px] leading-[18px] text-[#8a7f68] dark:text-[#665c48]">{kicker}</span>
         <span className="font-hand text-[43px] leading-[46px] whitespace-nowrap text-[#3a342a]">victor brilhante</span>
       </div>
     </div>
@@ -62,15 +62,15 @@ function EnvelopeFlap({ v }: { v: MotionValue<number> }) {
       style={{ top: 5 - ABA, height: ABA, rotateX, zIndex, transformPerspective: 1100, transformOrigin: "50% 100%" }}
     >
       <svg viewBox={`0 0 ${ENV_W} ${ABA}`} className="absolute inset-0 size-full [backface-visibility:hidden]" aria-hidden="true">
-        <path d="M2 140L174 9Q190 -3 206 9L378 140Z" fill="#f1eadb" />
+        <path d="M2 140L174 9Q190 -3 206 9L378 140Z" fill="var(--c-env-3)" />
         <path d="M22 140L177 21Q190 11 203 21L358 140Z" fill="#0f43ff" />
       </svg>
       <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateX(180deg)]">
         <svg viewBox={`0 0 ${ENV_W} ${ABA}`} className="absolute inset-0 size-full overflow-visible drop-shadow-[0_5px_6px_rgba(70,55,20,.22)]" aria-hidden="true">
-          <path d="M2 0L174 131Q190 143 206 131L378 0Z" fill="#f6f1e4" stroke="#d9ceb4" strokeWidth="1" />
+          <path d="M2 0L174 131Q190 143 206 131L378 0Z" fill="var(--c-env-2)" stroke="var(--c-env-line)" strokeWidth="1" />
         </svg>
         <span className="absolute bottom-[14px] left-1/2 grid size-[46px] -translate-x-1/2 place-items-center rounded-full bg-white shadow-[0_2px_5px_rgba(70,55,20,.3)]">
-          <VhLogo className="w-[28px]" />
+          <VhLogo className="w-[28px] text-brand" />
         </span>
       </div>
     </motion.div>
@@ -148,7 +148,7 @@ export function HeroEnvelope({ kicker, away, onOpen }: { kicker: string; away: b
               <motion.span
                 variants={{ rest: { y: 0, rotate: -2 }, hover: { y: -16, rotate: 1.5 } }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="block size-full rounded-[2px] bg-[#f8f7f3] shadow-[0_0_0_1px_rgba(0,0,0,.08),0_4px_8px_-4px_rgba(0,0,0,.3)]"
+                className="block size-full rounded-[2px] bg-sheet shadow-[0_0_0_1px_rgba(0,0,0,.08),0_4px_8px_-4px_rgba(0,0,0,.3)]"
               >
                 <MiniCard />
               </motion.span>

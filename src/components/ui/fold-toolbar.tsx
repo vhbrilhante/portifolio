@@ -179,7 +179,7 @@ export function FoldToolbar({
           "relative isolate flex shrink-0 overflow-hidden transition-colors",
           vertical ? "flex-col" : "flex-row",
           reverse ? "justify-end" : "justify-start",
-          open ? "bg-black/[0.045]" : "bg-transparent",
+          open ? "bg-ink-2/[0.045]" : "bg-transparent",
           className,
         )}
         style={{ borderRadius: radius + PAD, [vertical ? "width" : "height"]: closedExtent, transitionDuration: open ? "150ms" : `${duration * 900}ms` }}
@@ -199,8 +199,8 @@ export function FoldToolbar({
             className={cn(
               "relative z-10 grid shrink-0 cursor-pointer place-items-center overflow-hidden outline-none transition-[background-color] duration-150",
               "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-400 [&_svg]:size-5",
-              active && accent && !open ? "text-white" : active === false && !open ? "text-[#8c8c8c] hover:text-ink-2" : "text-ink-2",
-              open ? "hover:bg-black/[0.05]" : "hover:bg-black/[0.045]",
+              active && accent && !open ? "text-white" : active === false && !open ? "text-faint hover:text-ink-2" : "text-ink-2",
+              open ? "hover:bg-ink-2/[0.05]" : "hover:bg-ink-2/[0.045]",
             )}
             style={{ width: size, height: size, borderRadius: radius }}
           >
@@ -236,7 +236,7 @@ export function FoldToolbar({
 
           <motion.span
             aria-hidden
-            className={cn("shrink-0 rounded-full bg-[#e2e2e2]", vertical ? "h-px" : "w-px")}
+            className={cn("shrink-0 rounded-full bg-line", vertical ? "h-px" : "w-px")}
             style={vertical ? { width: size * 0.5 } : { height: size * 0.5 }}
             initial={false}
             animate={{ opacity: open ? 1 : 0 }}
@@ -255,7 +255,7 @@ export function FoldToolbar({
           >
             <motion.span
               aria-hidden
-              className="absolute -z-10 bg-black/[0.05]"
+              className="absolute -z-10 bg-ink-2/[0.05]"
               style={anchor}
               initial={false}
               animate={{ [axis]: slot(hovered ?? currentIndex), [cross]: 0, opacity: hovered !== null && hovered !== currentIndex ? 1 : 0 }}
@@ -263,7 +263,7 @@ export function FoldToolbar({
             />
             <motion.span
               aria-hidden
-              className={cn("absolute -z-10", !accent && "bg-black/[0.09]")}
+              className={cn("absolute -z-10", !accent && "bg-ink-2/[0.09]")}
               style={{ ...anchor, background: accent || undefined }}
               initial={false}
               animate={{
@@ -299,7 +299,7 @@ export function FoldToolbar({
                   className={cn(
                     "grid shrink-0 cursor-pointer place-items-center outline-none transition-colors duration-150",
                     "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-400 disabled:cursor-default disabled:opacity-40 [&_svg]:size-5",
-                    on && accent && (open || active) ? "text-white" : on || hovered === i ? "text-ink-2" : "text-[#8c8c8c]",
+                    on && accent && (open || active) ? "text-white" : on || hovered === i ? "text-ink-2" : "text-faint",
                   )}
                   style={{ width: size, height: size, borderRadius: radius }}
                   initial={false}

@@ -9,7 +9,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;500&family=Caveat:wght@500;600&family=Hina+Mincho&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Liter&family=Poppins:wght@500;600&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <script>
-      try { if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark") } catch (e) {}
+      // tema antes da primeira pintura, para não piscar branco; mesma regra do useTheme em src/town/Page.tsx
+      try {
+        var m = localStorage.getItem("town-theme") || (localStorage.getItem("town-night") === "1" ? "night" : "day")
+        if (m === "night" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark")
+      } catch (e) {}
     </script>
   </head>
   <body>

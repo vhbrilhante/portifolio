@@ -11,7 +11,7 @@ const PETAL_PATHS = [
 ]
 
 /**
- * Logo vh em SVG inline, para as pétalas poderem girar e acender uma por vez.
+ * Logo vh em SVG inline, na cor do texto (`text-accent`, `text-brand`), para as pétalas poderem girar e acender uma por vez.
  * `spin` gira o conjunto (hover da logo); `active` destaca uma pétala.
  */
 export function VhLogo({ className, spin = false, active = null }: { className?: string; spin?: boolean; active?: number | null }) {
@@ -24,7 +24,7 @@ export function VhLogo({ className, spin = false, active = null }: { className?:
             <path
               key={i}
               d={d}
-              fill="#0F43FF"
+              fill="currentColor"
               style={{
                 opacity: active === null || active === i ? 1 : 0.18,
                 transition: "opacity 220ms ease",

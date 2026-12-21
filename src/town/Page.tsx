@@ -4,7 +4,7 @@
  * victor.log num envelope), bio + info, grade de trabalhos e Porto Velho em
  * pixel art no rodapé, com dia/noite, chat com som de teclado e EN/PT.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
   ArrowUpRightIcon, ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
@@ -35,7 +35,11 @@ function useSfxOn() {
 
 type ThemeMode = "day" | "night" | "auto"
 
-/** Tema do rodapé: dia, noite ou auto (segue o tema do sistema). */
+/**
+ * Tema do site: dia, noite ou auto (segue o tema do sistema). A classe `dark`
+ * no <html> troca a paleta do index.css; o script do index.html já a põe antes
+ * da primeira pintura, lendo o mesmo localStorage.
+ */
 function useTheme() {
   const [mode, setMode] = useState<ThemeMode>(() => {
     try {
@@ -56,6 +60,7 @@ function useTheme() {
     try { localStorage.setItem("town-theme", mode) } catch { /* sem storage */ }
   }, [mode])
   const night = mode === "night" || (mode === "auto" && sysDark)
+  useLayoutEffect(() => { document.documentElement.classList.toggle("dark", night) }, [night])
   return { mode, setMode, night }
 }
 
@@ -88,27 +93,27 @@ function TopBar({ onLogs }: { onLogs: () => void }) {
   return (
     <header className="relative z-10 flex h-[84px] items-center justify-between px-5 md:h-[108px] md:px-[120px]">
       <a href="#" aria-label="vh" className="block w-[30px] transition-transform hover:rotate-[20deg]">
-        <VhLogo className="h-[26px] w-[30px]" />
+        <VhLogo className="h-[26px] w-[30px] text-accent" />
       </a>
-      <p className="hidden font-label text-[14px] text-[#6a6a6a] sm:block">
+      <p className="hidden font-label text-[14px] text-muted sm:block">
         {c.openTo} <span className="text-[10px] text-ink-2">▶</span>{" "}
         <a href="#work" className="text-ink-2 underline underline-offset-2">{c.work}</a> {c.and}{" "}
-        <button type="button" onClick={onLogs} className="cursor-pointer text-[#8c8c8c] underline underline-offset-2 hover:text-ink-2">{c.logs}</button>
+        <button type="button" onClick={onLogs} className="cursor-pointer text-faint underline underline-offset-2 hover:text-ink-2">{c.logs}</button>
       </p>
       <div className="flex items-center gap-2">
         <button
           type="button" data-sfx="1"
           onClick={() => sfx.setEnabled(!on)}
-          className="flex cursor-pointer items-center gap-2 rounded-[2px] bg-[#ececec] px-3 py-2 font-label text-[11px] text-ink-2 transition-colors hover:bg-[#e2e2e2]"
+          className="flex cursor-pointer items-center gap-2 rounded-[2px] bg-chip px-3 py-2 font-label text-[11px] text-ink-2 transition-colors hover:bg-chip-2"
         >
-          {on ? <SpeakerHighIcon className="size-3.5" /> : <SpeakerSlashIcon className="size-3.5 text-[#6a6a6a]" />}
+          {on ? <SpeakerHighIcon className="size-3.5" /> : <SpeakerSlashIcon className="size-3.5 text-muted" />}
           {c.sound(on)}
         </button>
         <button
           type="button"
           onClick={() => { setLang(lang === "en" ? "pt" : "en"); logEvent("town", `language → ${lang === "en" ? "pt" : "en"}`, "INFO") }}
           aria-label={lang === "en" ? "Mudar para português" : "Switch to English"}
-          className="w-[38px] cursor-pointer rounded-[2px] bg-[#ececec] py-2 text-center font-label text-[11px] text-ink-2 transition-colors hover:bg-[#e2e2e2]"
+          className="w-[38px] cursor-pointer rounded-[2px] bg-chip py-2 text-center font-label text-[11px] text-ink-2 transition-colors hover:bg-chip-2"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={lang} className="block" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -6, opacity: 0 }} transition={{ duration: 0.16 }}>
@@ -148,7 +153,7 @@ function Sticky({ hidden, lang }: { hidden: string; lang: "en" | "pt" }) {
   ], [a])
   return (
     <span className="relative inline-block">
-      <span className="text-[#d3d3d3]">{hidden}</span>
+      <span className="text-hollow">{hidden}</span>
       {/* sticker de vinil (21st.dev): puxa pela borda para descolar; volta sozinho */}
       <span className="absolute left-1/2 top-1/2 z-10 h-[2.1em] w-[2.5em] -translate-x-1/2 -translate-y-1/2 -rotate-6">
         <StickerPeel
@@ -179,13 +184,13 @@ function Hero({ away, onReceipt }: { away: boolean; onReceipt: (el: HTMLElement)
         <div className="flex items-center gap-[22px]">
           <div className="flex flex-col items-end whitespace-nowrap"><span>{h.l3a}</span><span>{h.l4a}</span></div>
           <HeroEnvelope kicker={h.envelopeKicker} away={away} onOpen={onReceipt} />
-          <div className="flex flex-col items-start whitespace-nowrap"><span>{h.l3b}</span><span className="text-[#8c8c8c]">{h.l4b}</span></div>
+          <div className="flex flex-col items-start whitespace-nowrap"><span>{h.l3b}</span><span className="text-faint">{h.l4b}</span></div>
         </div>
       </div>
       {/* celular e tablet: texto corrido */}
       <div className={cn(big, "text-center lg:hidden")}>
         {h.l1a}<PhotoTile />{h.l1b} {h.l2a}<Sticky hidden={h.l2hidden} lang={lang} /> {h.l2b} {h.l3a} {h.l4a}{" "}
-        <HeroEnvelope kicker={h.envelopeKicker} away={away} onOpen={onReceipt} /> {h.l3b} <span className="text-[#8c8c8c]">{h.l4b}</span>
+        <HeroEnvelope kicker={h.envelopeKicker} away={away} onOpen={onReceipt} /> {h.l3b} <span className="text-faint">{h.l4b}</span>
       </div>
     </section>
   )
@@ -195,11 +200,11 @@ function Hero({ away, onReceipt }: { away: boolean; onReceipt: (el: HTMLElement)
 function InfoRow({ thumb, name, value, href }: { thumb: ReactNode; name: string; value: string; href: string }) {
   return (
     <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
-      className="group flex h-12 items-center gap-3.5 border-b border-[#e2e2e2]">
-      <span className="relative h-[30px] w-14 shrink-0 overflow-hidden rounded-[2px] border border-[#d9d9d9] transition-transform group-hover:-rotate-3 group-hover:scale-110">{thumb}</span>
+      className="group flex h-12 items-center gap-3.5 border-b border-line">
+      <span className="relative h-[30px] w-14 shrink-0 overflow-hidden rounded-[2px] border border-edge transition-transform group-hover:-rotate-3 group-hover:scale-110">{thumb}</span>
       <span className="w-[120px] shrink-0 font-label text-[13px] text-ink-2">{name}</span>
       <span className="grow text-right font-label text-[13px] text-ink-2">{value}</span>
-      <ArrowUpRightIcon className="size-3 shrink-0 text-[#6a6a6a] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      <ArrowUpRightIcon className="size-3 shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
     </a>
   )
 }
@@ -212,7 +217,7 @@ function BioInfo() {
     <section className="mt-24 grid gap-10 px-5 md:mt-[230px] md:grid-cols-2 md:gap-4 md:px-[120px]">
       <div>
         <p className="font-label text-[12px] font-medium text-ink-2">{c.bio.label}</p>
-        <p className="mt-3.5 max-w-[820px] font-label text-[14px] leading-[22px] text-[#5a5a5a]">
+        <p className="mt-3.5 max-w-[820px] font-label text-[14px] leading-[22px] text-soft">
           {c.bio.text[0]}<b className="font-semibold text-ink-2">{c.bio.text[1]}</b>{c.bio.text[2]}
         </p>
         <p className="mt-6 font-label text-[12px] font-medium text-ink-2">{c.bio.work}</p>
@@ -262,57 +267,57 @@ function Shot({ id }: { id: string }) {
   switch (id) {
     case "observability":
       return (
-        <div className="flex h-[500px] items-center justify-center bg-[#ececf8] px-6">
-          <div className="flex w-full max-w-[470px] flex-col gap-3.5 rounded-md border border-[#dcdce6] bg-white p-[18px] shadow-[0_14px_30px_-18px_rgba(20,20,60,.35)]">
-            <div className="flex items-center justify-between"><span className="font-label text-[13px] font-semibold text-ink-2">logs · production</span><span className="font-term text-[10px] text-[#8c8c8c]">last 24h ▾</span></div>
+        <div className="flex h-[500px] items-center justify-center bg-[#ececf8] transition-colors duration-500 dark:bg-stage px-6">
+          <div className="flex w-full max-w-[470px] flex-col gap-3.5 rounded-md border border-line bg-panel p-[18px] shadow-[0_14px_30px_-18px_rgba(20,20,60,.35)]">
+            <div className="flex items-center justify-between"><span className="font-label text-[13px] font-semibold text-ink-2">logs · production</span><span className="font-term text-[10px] text-faint">last 24h ▾</span></div>
             <div className="flex gap-2.5">
-              {[["ingest", "#0F43FF", "0,15 14,12 28,13 42,8 56,10 70,6 84,7 98,3 110,5"], ["errors", "#E5484D", "0,16 14,16 28,15 42,16 56,6 70,15 84,16 98,15 110,16"], ["latency", "#19A35B", "0,10 14,11 28,9 42,12 56,10 70,11 84,8 98,10 110,9"]].map(([n, col, pts]) => (
-                <div key={n} className="flex h-[58px] min-w-0 grow basis-0 flex-col justify-between rounded border border-[#ececec] p-2">
-                  <span className="font-term text-[9px] text-[#8c8c8c]">{n}</span>
+              {[["ingest", "var(--c-accent)", "0,15 14,12 28,13 42,8 56,10 70,6 84,7 98,3 110,5"], ["errors", "#E5484D", "0,16 14,16 28,15 42,16 56,6 70,15 84,16 98,15 110,16"], ["latency", "#19A35B", "0,10 14,11 28,9 42,12 56,10 70,11 84,8 98,10 110,9"]].map(([n, col, pts]) => (
+                <div key={n} className="flex h-[58px] min-w-0 grow basis-0 flex-col justify-between rounded border border-line-soft p-2">
+                  <span className="font-term text-[9px] text-faint">{n}</span>
                   <svg className="w-full" height="20" viewBox="0 0 110 20" preserveAspectRatio="none"><polyline points={pts} fill="none" stroke={col} strokeWidth="1.5" /></svg>
                 </div>
               ))}
             </div>
             <svg width="432" height="150" viewBox="0 0 432 150" className="max-w-full">
-              {[30, 75, 120].map((y) => <line key={y} x1="0" y1={y} x2="432" y2={y} stroke="#f0f0f0" />)}
-              <polyline className="t-draw" points="0,110 36,100 72,104 108,84 144,90 180,70 216,78 252,56 288,64 324,40 360,52 396,30 432,38" fill="none" stroke="#0F43FF" strokeWidth="2" />
-              <polyline points="0,130 36,126 72,128 108,118 144,122 180,112 216,116 252,104 288,110 324,98 360,104 396,92 432,96" fill="none" stroke="#9DB2FF" strokeWidth="2" />
+              {[30, 75, 120].map((y) => <line key={y} x1="0" y1={y} x2="432" y2={y} stroke="var(--c-line-soft)" />)}
+              <polyline className="t-draw" points="0,110 36,100 72,104 108,84 144,90 180,70 216,78 252,56 288,64 324,40 360,52 396,30 432,38" fill="none" stroke="var(--c-accent)" strokeWidth="2" />
+              <polyline points="0,130 36,126 72,128 108,118 144,122 180,112 216,116 252,104 288,110 324,98 360,104 396,92 432,96" fill="none" className="stroke-[#9DB2FF] dark:stroke-[#46588f]" strokeWidth="2" />
               <rect x="250" y="0" width="22" height="150" fill="#E5484D" opacity="0.08" />
             </svg>
-            <div className="flex flex-col border-t border-[#efefef] pt-2 font-term text-[10px] leading-5 text-[#555]">
-              <span>12:04:31 <span className="text-[#19a35b]">INFO </span> api  200 /health</span>
-              <span>12:04:33 <span className="text-[#c77700]">WARN </span> vpn  tunnel retry</span>
-              <span>12:04:35 <span className="text-[#19a35b]">INFO </span> dns  resolved</span>
-              <span>12:04:36 <span className="text-[#e5484d]">ERROR</span> auth timeout</span>
+            <div className="flex flex-col border-t border-line-soft pt-2 font-term text-[10px] leading-5 text-soft">
+              <span>12:04:31 <span className="text-[#19a35b] dark:text-[#4fcf88]">INFO </span> api  200 /health</span>
+              <span>12:04:33 <span className="text-[#c77700] dark:text-[#f0a53a]">WARN </span> vpn  tunnel retry</span>
+              <span>12:04:35 <span className="text-[#19a35b] dark:text-[#4fcf88]">INFO </span> dns  resolved</span>
+              <span>12:04:36 <span className="text-[#e5484d] dark:text-[#ff7377]">ERROR</span> auth timeout</span>
             </div>
             <div className="flex gap-1.5">{["grafana", "elasticsearch", "azure"].map((t) => <span key={t} className="tag text-[10px]">{t}</span>)}</div>
           </div>
         </div>
       )
     case "radar":
-      return <img src={asset("work/radar.webp")} alt="" loading="lazy" width={932} height={658} className="block h-auto w-full bg-[#f1f0ee]" />
+      return <img src={asset("work/radar.webp")} alt="" loading="lazy" width={932} height={658} className="block h-auto w-full bg-[#f1f0ee] dark:brightness-[.86]" />
     case "redes":
-      return <img src={asset("work/redes.webp")} alt="" loading="lazy" width={1080} height={917} className="block h-auto w-full bg-[#f3f4ee]" />
+      return <img src={asset("work/redes.webp")} alt="" loading="lazy" width={1080} height={917} className="block h-auto w-full bg-[#f3f4ee] dark:brightness-[.86]" />
     case "cicle":
       return (
-        <div className="flex h-[360px] items-center justify-center bg-[#ececee] px-6">
-          <img src={asset("work/cicle.webp")} alt="" loading="lazy" width={1100} height={705} className="w-full max-w-[470px] rounded-[16px] shadow-[0_20px_34px_-20px_rgba(0,0,0,.5)]" />
+        <div className="flex h-[360px] items-center justify-center bg-[#ececee] transition-colors duration-500 dark:bg-stage px-6">
+          <img src={asset("work/cicle.webp")} alt="" loading="lazy" width={1100} height={705} className="w-full max-w-[470px] rounded-[16px] dark:ring-1 dark:ring-edge dark:brightness-[.9] shadow-[0_20px_34px_-20px_rgba(0,0,0,.5)]" />
         </div>
       )
     case "pangiz":
       return (
-        <div className="flex h-[440px] items-start justify-center gap-5 overflow-hidden bg-[#d9dce2] px-6 pt-10">
+        <div className="flex h-[440px] items-start justify-center gap-5 overflow-hidden bg-[#d9dce2] transition-colors duration-500 dark:bg-stage px-6 pt-10">
           {["work/pangiz-projecao.webp", "work/pangiz-cartoes.webp"].map((src, i) => (
             <img key={src} src={asset(src)} alt="" loading="lazy" width={393} height={852}
-              className={cn("w-[46%] max-w-[210px] rounded-[22px] border-[4px] border-[#17181b] shadow-[0_24px_36px_-22px_rgba(20,25,40,.6)] transition-transform duration-500", i ? "mt-10 group-hover:-translate-y-3" : "group-hover:translate-y-2")} />
+              className={cn("w-[46%] max-w-[210px] rounded-[22px] border-[4px] dark:brightness-[.9] border-[#17181b] dark:border-[#39425a] shadow-[0_24px_36px_-22px_rgba(20,25,40,.6)] transition-transform duration-500", i ? "mt-10 group-hover:-translate-y-3" : "group-hover:translate-y-2")} />
           ))}
         </div>
       )
     case "qiq":
       // formato real da saída do qiq-wire; endereços de exemplo
       return (
-        <div className="flex h-[400px] items-center justify-center bg-[#e4e6e1] px-6">
-          <div className="w-full max-w-[470px] overflow-hidden rounded-md bg-[#101214] shadow-[0_14px_30px_-18px_rgba(0,0,0,.6)]">
+        <div className="flex h-[400px] items-center justify-center bg-[#e4e6e1] transition-colors duration-500 dark:bg-stage px-6">
+          <div className="w-full max-w-[470px] overflow-hidden rounded-md bg-[#101214] dark:ring-1 dark:ring-edge shadow-[0_14px_30px_-18px_rgba(0,0,0,.6)]">
             <div className="flex items-center gap-1.5 border-b border-[#22262b] px-3 py-2.5">
               <span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" />
               <span className="ml-2 font-term text-[10px] text-[#8b949e]">sudo python3 main.py --dns</span>
@@ -328,37 +333,37 @@ function Shot({ id }: { id: string }) {
       )
     case "experiments":
       return (
-        <div className="group/exp relative h-[400px] overflow-hidden bg-[#e7e2d7]">
+        <div className="group/exp relative h-[400px] overflow-hidden bg-[#e7e2d7] transition-colors duration-500 dark:bg-stage">
           {[
             { k: "no. 00", n: "rack y2k", g: "linear-gradient(135deg,#E5484D,#F59E6B)", cls: "left-[calc(50%-300px)] top-[96px] w-[170px] h-[228px] blur-[3px] group-hover/exp:translate-x-6" },
             { k: "no. 01", n: "pirarara", g: "linear-gradient(135deg,#9C4A1A,#E8A04B 60%,#F3D9A4)", cls: "left-[calc(50%-95px)] top-[80px] w-[190px] h-[250px] group-hover/exp:-translate-y-2", main: true },
             { k: "no. 02", n: "arraia", g: "linear-gradient(135deg,#2F5BD3,#8CC0F2 60%,#F0D98A)", cls: "left-[calc(50%+120px)] top-[96px] w-[180px] h-[232px] blur-[2.5px] group-hover/exp:-translate-x-6" },
           ].map((e) => (
-            <div key={e.k} className={cn("absolute flex flex-col overflow-hidden rounded bg-[#faf8f3] shadow-[0_10px_24px_-14px_rgba(0,0,0,.45)] transition-transform duration-500", e.cls)}>
+            <div key={e.k} className={cn("absolute flex flex-col overflow-hidden rounded bg-[#faf8f3] dark:bg-panel shadow-[0_10px_24px_-14px_rgba(0,0,0,.45)] transition-transform duration-500", e.cls)}>
               <div className="h-[120px]" style={{ backgroundImage: e.g }} />
-              <div className="flex flex-col gap-1 p-3"><span className="font-term text-[9px] text-[#8c8c8c]">{e.k}</span><span className="font-label text-[13px] text-ink-2">{e.n}</span></div>
+              <div className="flex flex-col gap-1 p-3"><span className="font-term text-[9px] text-faint">{e.k}</span><span className="font-label text-[13px] text-ink-2">{e.n}</span></div>
             </div>
           ))}
         </div>
       )
     default:
       return (
-        <div className="flex h-[360px] items-center justify-center bg-[#eceeee] px-6">
-          <div className="flex w-full max-w-[460px] flex-col gap-2.5 rounded-md border border-[#dce0df] bg-white p-4 shadow-[0_14px_30px_-18px_rgba(0,40,30,.35)]">
+        <div className="flex h-[360px] items-center justify-center bg-[#eceeee] transition-colors duration-500 dark:bg-stage px-6">
+          <div className="flex w-full max-w-[460px] flex-col gap-2.5 rounded-md border border-line bg-panel p-4 shadow-[0_14px_30px_-18px_rgba(0,40,30,.35)]">
             <div className="flex items-center gap-2"><ShieldCheckIcon className="size-4 text-ink-2" /><span className="font-label text-[13px] font-semibold text-ink-2">policy · edge-fw</span></div>
-            <div className="font-term text-[10.5px] text-[#3a3a3a]">
-              <div className="flex border-b border-[#efefef] leading-[26px] text-[#9a9a9a]"><span className="w-7">#</span><span className="w-[27%]">src</span><span className="w-[27%]">dst</span><span className="w-[17%]">port</span><span>action</span></div>
+            <div className="font-term text-[10.5px] text-soft">
+              <div className="flex border-b border-line-soft leading-[26px] text-faint"><span className="w-7">#</span><span className="w-[27%]">src</span><span className="w-[27%]">dst</span><span className="w-[17%]">port</span><span>action</span></div>
               {[["1", "lan", "dmz", "443", "allow"], ["2", "vpn-users", "srv-logs", "5601", "allow"], ["3", "any", "lan", "*", "deny"]].map((r) => (
-                <div key={r[0]} className="flex items-center border-b border-[#f3f3f3] leading-[30px] last:border-0">
+                <div key={r[0]} className="flex items-center border-b border-line-soft leading-[30px] last:border-0">
                   <span className="w-7">{r[0]}</span><span className="w-[27%]">{r[1]}</span><span className="w-[27%]">{r[2]}</span><span className="w-[17%]">{r[3]}</span>
-                  <span className={cn("rounded-[3px] px-[7px] leading-[18px]", r[4] === "allow" ? "bg-[#e3f6ea] text-[#137a43]" : "bg-[#fde8e8] text-[#b42318]")}>{r[4]}</span>
+                  <span className={cn("rounded-[3px] px-[7px] leading-[18px]", r[4] === "allow" ? "bg-[#e3f6ea] text-[#137a43] dark:bg-[#123420] dark:text-[#74dc9c]" : "bg-[#fde8e8] text-[#b42318] dark:bg-[#3f1a1c] dark:text-[#ff9d97]")}>{r[4]}</span>
                 </div>
               ))}
             </div>
             <div className="mt-2 flex items-center gap-2.5 font-term text-[10px] text-ink-2">
-              <span>sede</span><span className="t-tunnel h-0 grow border-t-[1.5px] border-dashed border-brand" />
-              <span className="rounded-[3px] border border-brand px-1.5 text-[9px] text-brand">ipsec</span>
-              <span className="t-tunnel h-0 grow border-t-[1.5px] border-dashed border-brand" /><span>escola</span>
+              <span>sede</span><span className="t-tunnel h-0 grow border-t-[1.5px] border-dashed border-accent" />
+              <span className="rounded-[3px] border border-accent px-1.5 text-[9px] text-accent">ipsec</span>
+              <span className="t-tunnel h-0 grow border-t-[1.5px] border-dashed border-accent" /><span>escola</span>
             </div>
           </div>
         </div>
@@ -374,7 +379,7 @@ function Card({ card }: { card: WorkCard }) {
       transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
       onClick={() => logEvent("work", `opened ${card.id}`, "INFO")}
     >
-      <div className="overflow-hidden rounded-[2px] border border-[#d6d6d6] transition-shadow duration-300 group-hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,.35)]">
+      <div className="overflow-hidden rounded-[2px] border border-edge transition-shadow duration-300 group-hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,.35)]">
         <div className="origin-center transition-transform duration-500 group-hover:scale-[1.02] max-sm:[zoom:0.66] [&>div]:mx-auto">
           <Shot id={card.id} />
         </div>
@@ -382,12 +387,12 @@ function Card({ card }: { card: WorkCard }) {
       <div className="flex items-center justify-between">
         <h3 className="font-narrow text-[22px] leading-[26px] text-ink-2">
           {card.href
-            ? <a href={card.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">{card.title}<ArrowUpRightIcon className="size-4 text-[#6a6a6a]" aria-hidden="true" /></a>
-            : card.title}{card.id === "experiments" && <span className="text-brand">!!!</span>}
+            ? <a href={card.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">{card.title}<ArrowUpRightIcon className="size-4 text-muted" aria-hidden="true" /></a>
+            : card.title}{card.id === "experiments" && <span className="text-accent">!!!</span>}
         </h3>
         <span className="tag">{card.tag}</span>
       </div>
-      <p className="max-w-[470px] font-label text-[14px] leading-[22px] text-[#5a5a5a]">{card.desc}</p>
+      <p className="max-w-[470px] font-label text-[14px] leading-[22px] text-soft">{card.desc}</p>
     </motion.article>
   )
 }
@@ -411,11 +416,11 @@ function Panel({ title, onClose, closeLabel, children }: { title: string; onClos
     <motion.div
       initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.97 }}
       transition={{ type: "spring", stiffness: 340, damping: 28 }}
-      className="fixed bottom-24 left-1/2 z-40 flex w-[min(380px,92vw)] -translate-x-1/2 flex-col overflow-hidden rounded-[10px] bg-white shadow-[0_24px_48px_-20px_rgba(0,0,0,.4),0_0_0_1px_rgba(0,0,0,.06)]"
+      className="fixed bottom-24 left-1/2 z-40 flex w-[min(380px,92vw)] -translate-x-1/2 flex-col overflow-hidden rounded-[10px] bg-panel shadow-[0_24px_48px_-20px_rgba(0,0,0,.4),0_0_0_1px_var(--c-ring)]"
     >
-      <div className="flex items-center justify-between border-b border-[#eee] px-4 py-2.5">
+      <div className="flex items-center justify-between border-b border-line-soft px-4 py-2.5">
         <span className="font-label text-[12px] font-medium text-ink-2">{title}</span>
-        <button type="button" onClick={onClose} aria-label={closeLabel} className="cursor-pointer text-[#8c8c8c] hover:text-ink-2"><XIcon className="size-4" /></button>
+        <button type="button" onClick={onClose} aria-label={closeLabel} className="cursor-pointer text-faint hover:text-ink-2"><XIcon className="size-4" /></button>
       </div>
       {children}
     </motion.div>
@@ -439,25 +444,25 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
   return (
     <Panel title={c.title} onClose={onClose} closeLabel={c.close}>
       <div className="flex max-h-[300px] min-h-[160px] flex-col gap-2 overflow-y-auto p-4 font-label text-[13px] leading-[19px]">
-        <p className="max-w-[80%] self-start rounded-[12px] rounded-bl-[4px] bg-[#f1f1f1] px-3 py-2 text-ink-2">{c.hello}</p>
+        <p className="max-w-[80%] self-start rounded-[12px] rounded-bl-[4px] bg-bubble px-3 py-2 text-ink-2">{c.hello}</p>
         {sent.map((m, i) => (
           <motion.p key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
             className="max-w-[80%] self-end rounded-[12px] rounded-br-[4px] bg-brand px-3 py-2 text-white">{m}</motion.p>
         ))}
         {sent.length > 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex flex-col items-start gap-2">
-            <p className="max-w-[80%] rounded-[12px] rounded-bl-[4px] bg-[#f1f1f1] px-3 py-2 text-ink-2">{c.reply}</p>
-            <a href={mail} className="rounded-[4px] border border-[#cfcfcf] px-2.5 py-1 text-[12px] text-ink-2 hover:bg-[#f5f5f5]">{c.send}</a>
+            <p className="max-w-[80%] rounded-[12px] rounded-bl-[4px] bg-bubble px-3 py-2 text-ink-2">{c.reply}</p>
+            <a href={mail} className="rounded-[4px] border border-edge px-2.5 py-1 text-[12px] text-ink-2 hover:bg-bubble">{c.send}</a>
           </motion.div>
         )}
       </div>
-      <form className="flex items-center gap-2 border-t border-[#eee] p-2.5" onSubmit={(e) => { e.preventDefault(); submit() }}>
+      <form className="flex items-center gap-2 border-t border-line-soft p-2.5" onSubmit={(e) => { e.preventDefault(); submit() }}>
         <input
           ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder={c.placeholder}
           onKeyDown={(e) => { if (e.key.length === 1 || e.key === "Backspace" || e.key === "Enter") keyClick() }}
-          className="grow rounded-[6px] bg-[#f5f5f5] px-3 py-2 font-label text-[13px] text-ink-2 outline-none placeholder:text-[#9a9a9a]"
+          className="grow rounded-[6px] bg-bubble px-3 py-2 font-label text-[13px] text-ink-2 outline-none placeholder:text-faint"
         />
-        <button type="submit" aria-label={c.send} className="cursor-pointer rounded-[6px] p-2 text-brand hover:bg-[#f0f3ff]"><PaperPlaneRightIcon className="size-4" /></button>
+        <button type="submit" aria-label={c.send} className="cursor-pointer rounded-[6px] p-2 text-accent hover:bg-accent/10"><PaperPlaneRightIcon className="size-4" /></button>
       </form>
     </Panel>
   )
@@ -491,16 +496,16 @@ function Dock({ mode, onMode, onChat }: { mode: ThemeMode; onMode: (m: ThemeMode
   const lang = useLang()
   const d = COPY[lang].dock
   const t = COPY[lang].theme
-  const btn = "grid size-9 cursor-pointer place-items-center rounded-[8px] text-ink-2 transition-colors hover:bg-[#f0f0f0]"
+  const btn = "grid size-9 cursor-pointer place-items-center rounded-[8px] text-ink-2 transition-colors hover:bg-bubble"
   const tools = [
     { value: "day", label: t.day, icon: <SunIcon /> },
     { value: "night", label: t.night, icon: <MoonIcon /> },
     { value: "auto", label: t.auto, icon: <CircleHalfIcon /> },
   ]
   return (
-    <nav aria-label="dock" className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-[12px] bg-white px-2 py-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,.35),0_0_0_1px_rgba(0,0,0,.05)]">
+    <nav aria-label="dock" className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-[12px] bg-panel px-2 py-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,.35),0_0_0_1px_var(--c-ring)]">
       <button type="button" className={btn} aria-label={d.home} title={d.home} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><HouseIcon className="size-5" /></button>
-      <span className="mx-1 h-[18px] w-px bg-[#e2e2e2]" />
+      <span className="mx-1 h-[18px] w-px bg-line" />
       {/* só o tema usa o fold toolbar (21st.dev) */}
       <FoldToolbar
         label={t.label} tools={tools} value={mode} onChange={(v) => onMode(v as ThemeMode)}
@@ -538,7 +543,7 @@ function BottomBlur() {
 function Town({ night, onNoc }: { night: boolean; onNoc: () => void }) {
   const t = COPY[useLang()].town
   return (
-    <footer className={cn("relative mt-16 overflow-hidden transition-colors duration-700", night ? "town-night" : "town-day")} style={{ background: "var(--t-fill)" }}>
+    <footer className="relative mt-16 overflow-hidden" style={{ background: "var(--t-fill)" }}>
       <div className="pointer-events-none relative z-[1] h-[220px]">
         {TOWN_SKY.map((c, i) => <Cloud key={i} size={c.size} i={i} className="pointer-events-auto" style={{ left: c.left, top: c.top }} />)}
       </div>
@@ -560,9 +565,9 @@ export default function TownPage() {
   const closeReceipt = useCallback(() => setReceipt(null), [])
 
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-[#f7f7f7]">
+    <div className="min-h-dvh overflow-x-hidden bg-paper">
       <div className="relative">
-        <div className="town-day pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
           {HERO_SKY.map((c, i) => <Cloud key={i} size={c.size} i={i} className="pointer-events-auto" style={{ left: c.left, top: c.top }} />)}
         </div>
         <TopBar onLogs={() => setPanel("log")} />

@@ -22,7 +22,7 @@ const HT = H + TOPO
 
 type Cor = [number, number, number]
 type Paleta = { papel: Cor; leve: Cor; tinta: Cor; azul: Cor; luz: Cor; rack: Cor }
-/** Mesmas cores de .town-day e .town-night no index.css. */
+/** `papel` é o --c-paper do index.css (claro e escuro): o desenho precisa sumir no fundo da página. */
 const DIA: Paleta = { papel: [247, 247, 247], leve: [160, 167, 182], tinta: [29, 36, 51], azul: [15, 67, 255], luz: [247, 247, 247], rack: [29, 36, 51] }
 const NOITE: Paleta = { papel: [14, 18, 27], leve: [74, 85, 114], tinta: [201, 209, 226], azul: [125, 151, 255], luz: [255, 217, 120], rack: [24, 31, 50] }
 const css = (c: Cor) => `rgb(${c.map(Math.round).join(" ")})`
@@ -305,7 +305,7 @@ export function PixelTown({ night, onOpenNoc, labels }: {
       <div className="absolute" style={area(176, 2, 218, 234)} title={labels.towers} />
       <div className="absolute" style={area(786, 30, 38, 184)} title={labels.tower}
         onPointerEnter={() => { torrePerto.current = true }} onPointerLeave={() => { torrePerto.current = false }} />
-      <button type="button" className="absolute cursor-pointer rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--t-blue)]"
+      <button type="button" className="absolute cursor-pointer rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         style={area(676, 150, 91, 86)} title={labels.noc} aria-label={labels.noc} onClick={onOpenNoc} />
     </div>
   )
