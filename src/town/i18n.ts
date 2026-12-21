@@ -45,9 +45,6 @@ type Copy = {
   receipt: { title: string; hint: string; close: string; footer: string }
   card: { author: string; title: string; titleLabel: string; date: string; name: string; signHere: string; total: string; back: string; undo: string; done: string; close: string; hint: string; hintSigned: string }
   theme: { label: string; day: string; night: string; auto: string }
-  bio: { label: string; text: [string, string, string]; work: string }
-  rows: { what: string; when: string }[]
-  info: { label: string; github: string; instagram: string; linkedin: string; linkedinValue: string; resume: string; resumeValue: string }
   cards: WorkCard[]
   town: { towers: string; noc: string; tower: string; birds: string }
   dock: { home: string; night: string; day: string; email: string; log: string; chat: string }
@@ -78,24 +75,6 @@ export const COPY: Record<Lang, Copy> = {
       hintSigned: "Your line is on the card. Drag it sideways to turn it over.",
     },
     theme: { label: "theme", day: "day", night: "night", auto: "auto" },
-    bio: {
-      label: "bio",
-      text: [
-        "An infra nerd who got curious about what runs behind the screen. I study ",
-        "Computer Science @ Afya São Lucas",
-        ", intern on the network team at SEDUC-RO and I’m working my way into cloud. Logs nobody reads and alerts nobody trusts are the problems I like to fix.",
-      ],
-      work: "work",
-    },
-    rows: [
-      { what: "SEDUC-RO, network intern", when: "now" },
-      { what: "Afya São Lucas, computer science (2025–2028)", when: "now" },
-      { what: "Cambridge Linguaskill, B2 · 173", when: "2026" },
-    ],
-    info: {
-      label: "info", github: "github", instagram: "instagram", linkedin: "linkedin", linkedinValue: "say hi",
-      resume: "resume", resumeValue: "on request",
-    },
     cards: [
       { id: "radar", title: "radar enchant", tag: "team project", desc: "A live 3D globe of the traffic hitting our server: HTTP requests in blue, SSH break-in attempts in red. Apache and SSH logs go through Loki, and no IP is ever published.", href: "https://radarenchant.infinitymais.com.br" },
       { id: "qiq", title: "qiq-wire", tag: "build", desc: "A packet sniffer written from scratch in Python. Raw sockets and hand-made parsers for Ethernet, IPv4, TCP, UDP and DNS, to see how each layer really works.", href: "https://github.com/vhbrilhante/QIQ-WIRE" },
@@ -141,24 +120,6 @@ export const COPY: Record<Lang, Copy> = {
       hintSigned: "Sua linha está na ficha. Arraste para o lado para virar.",
     },
     theme: { label: "tema", day: "dia", night: "noite", auto: "auto" },
-    bio: {
-      label: "bio",
-      text: [
-        "Um infra nerd que ficou curioso com o que roda atrás da tela. Faço ",
-        "Ciência da Computação @ Afya São Lucas",
-        ", estágio no time de redes da SEDUC-RO e estou entrando em cloud. Log que ninguém lê e alerta em que ninguém confia são os problemas que eu gosto de resolver.",
-      ],
-      work: "trabalho",
-    },
-    rows: [
-      { what: "SEDUC-RO, estagiário de redes", when: "agora" },
-      { what: "Afya São Lucas, ciência da computação (2025–2028)", when: "agora" },
-      { what: "Cambridge Linguaskill, B2 · 173", when: "2026" },
-    ],
-    info: {
-      label: "info", github: "github", instagram: "instagram", linkedin: "linkedin", linkedinValue: "diga oi",
-      resume: "currículo", resumeValue: "sob pedido",
-    },
     cards: [
       { id: "radar", title: "radar enchant", tag: "projeto em equipe", desc: "Um globo 3D com o tráfego chegando ao nosso servidor ao vivo: acessos HTTP em azul, tentativas de invasão por SSH em vermelho. Os logs do Apache e do SSH passam pelo Loki, e nenhum IP é publicado.", href: "https://radarenchant.infinitymais.com.br" },
       { id: "qiq", title: "qiq-wire", tag: "projeto pessoal", desc: "Um sniffer de pacotes feito do zero em Python. Raw sockets e parsers escritos à mão para Ethernet, IPv4, TCP, UDP e DNS, pra ver como cada camada funciona de verdade.", href: "https://github.com/vhbrilhante/QIQ-WIRE" },

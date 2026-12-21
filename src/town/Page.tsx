@@ -10,7 +10,7 @@ import {
   ArrowUpRightIcon, ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
   ShieldCheckIcon, SpeakerHighIcon, SpeakerSlashIcon, SunIcon, XIcon,
 } from "@phosphor-icons/react"
-import { asset, EMAIL, GITHUB, LINKEDIN } from "@/content"
+import { asset, EMAIL } from "@/content"
 import { installGlobalSfx, sfx } from "@/lib/sfx"
 import { cn } from "@/lib/utils"
 import { logEvent, onLog } from "./log-bus"
@@ -20,10 +20,9 @@ import { Cloud, type CloudSize } from "./Cloud"
 import { PixelTown } from "./cenario/PixelTown"
 import { BorrowCardModal } from "./BorrowCard"
 import { HeroEnvelope } from "./Envelope"
+import { Profile } from "./Profile"
 import { Sticky } from "./Sticky"
 import { FoldToolbar } from "@/components/ui/fold-toolbar"
-
-const INSTAGRAM = "https://www.instagram.com/brilhantevh/"
 
 /* ───────── estado global pequeno ───────── */
 function useSfxOn() {
@@ -160,65 +159,6 @@ function Hero({ away, onReceipt }: { away: boolean; onReceipt: (el: HTMLElement)
         <span className={linha}>{h.l3}<Sticky lang={lang} /></span>{" "}
         <span className={linha}>{h.l4[0]} <span className="text-faint">{h.l4[1]}</span></span>
       </h1>
-    </section>
-  )
-}
-
-/* ───────── bio + info ───────── */
-function InfoRow({ thumb, name, value, href }: { thumb: ReactNode; name: string; value: string; href: string }) {
-  return (
-    <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
-      className="group flex h-12 items-center gap-3.5 border-b border-line">
-      <span className="relative h-[30px] w-14 shrink-0 overflow-hidden rounded-[2px] border border-edge transition-transform group-hover:-rotate-3 group-hover:scale-110">{thumb}</span>
-      <span className="w-[120px] shrink-0 font-label text-[13px] text-ink-2">{name}</span>
-      <span className="grow text-right font-label text-[13px] text-ink-2">{value}</span>
-      <ArrowUpRightIcon className="size-3 shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-    </a>
-  )
-}
-
-const GH_CELLS = ["#0E4429", "#26A641", "#161B22", "#39D353", "#006D32", "#161B22", "#26A641", "#161B22", "#006D32", "#39D353", "#0E4429", "#26A641", "#39D353", "#161B22", "#26A641", "#0E4429", "#161B22", "#006D32", "#39D353", "#26A641", "#0E4429"]
-
-function BioInfo() {
-  const c = COPY[useLang()]
-  return (
-    <section className="mt-24 grid gap-10 px-5 md:mt-[230px] md:grid-cols-2 md:gap-4 md:px-[120px]">
-      <div>
-        <p className="font-label text-[12px] font-medium text-ink-2">{c.bio.label}</p>
-        <p className="mt-3.5 max-w-[820px] font-label text-[14px] leading-[22px] text-soft">
-          {c.bio.text[0]}<b className="font-semibold text-ink-2">{c.bio.text[1]}</b>{c.bio.text[2]}
-        </p>
-        <p className="mt-6 font-label text-[12px] font-medium text-ink-2">{c.bio.work}</p>
-        <ul className="mt-3 space-y-0.5">
-          {c.rows.map((r) => (
-            <li key={r.what} className="flex justify-between font-label text-[13px] leading-[21px] text-ink-2"><span>{r.what}</span><span>{r.when}</span></li>
-          ))}
-        </ul>
-      </div>
-      <div>
-        <p className="font-label text-[12px] font-medium text-ink-2">{c.info.label}</p>
-        <div className="mt-2">
-          <InfoRow href={GITHUB} name={c.info.github} value="vhbrilhante" thumb={
-            <span className="flex size-full flex-wrap content-start gap-[2px] bg-[#0d1117] px-[5px] py-1">
-              {GH_CELLS.map((col, i) => <span key={i} className="size-[5px]" style={{ background: col }} />)}
-            </span>
-          } />
-          <InfoRow href={INSTAGRAM} name={c.info.instagram} value="@brilhantevh" thumb={
-            <img src={asset("foto-victor-palmeira-thumb.jpg")} alt="" className="size-full object-cover" />
-          } />
-          <InfoRow href={LINKEDIN} name={c.info.linkedin} value={c.info.linkedinValue} thumb={
-            <span className="flex size-full items-center gap-1 bg-[#f3f2ef] px-1.5">
-              <span className="size-3.5 rounded-[2px] bg-[#0a66c2]" />
-              <span className="flex flex-col gap-[3px]"><span className="h-[3px] w-[22px] bg-[#bdbdbd]" /><span className="h-[3px] w-[14px] bg-[#d6d6d6]" /></span>
-            </span>
-          } />
-          <InfoRow href={`mailto:${EMAIL}`} name={c.info.resume} value={c.info.resumeValue} thumb={
-            <span className="flex size-full flex-col gap-[3px] bg-white px-2 py-[5px]">
-              <span className="h-[3px] w-6 bg-[#2a2a2a]" /><span className="h-[2px] w-[38px] bg-[#d0d0d0]" /><span className="h-[2px] w-[34px] bg-[#d0d0d0]" />
-            </span>
-          } />
-        </div>
-      </div>
     </section>
   )
 }
@@ -370,7 +310,7 @@ function WorkGrid() {
   const by = (id: string) => cards.find((c) => c.id === id)!
   const cols = [["radar", "cicle", "experiments"], ["qiq", "pangiz", "firewall"], ["redes", "observability"]]
   return (
-    <section id="work" className="mt-12 grid gap-11 px-5 md:px-[128px] lg:grid-cols-3 lg:gap-6">
+    <section id="work" className="mt-20 scroll-mt-8 grid md:mt-28 gap-11 px-5 md:px-[128px] lg:grid-cols-3 lg:gap-6">
       {cols.map((col, i) => (
         <div key={i} className="flex flex-col gap-11">{col.map((id) => <Card key={id} card={by(id)} />)}</div>
       ))}
@@ -540,7 +480,7 @@ export default function TownPage() {
         </div>
         <TopBar onLogs={() => setPanel("log")} />
         <Hero away={receipt !== null} onReceipt={(el) => { setReceipt(el); sfx.whoosh(); logEvent("hero", "borrow card opened", "INFO") }} />
-        <BioInfo />
+        <Profile />
         <WorkGrid />
       </div>
       <Town
