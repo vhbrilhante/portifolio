@@ -138,7 +138,7 @@ export function HeroEnvelope({ kicker, away, onOpen }: { kicker: string; away: b
     <motion.button
       type="button" aria-label={`${kicker} victor brilhante`} aria-haspopup="dialog"
       onClick={(e) => onOpen(e.currentTarget)}
-      className={cn("relative mx-[0.12em] inline-block h-[176px] w-[140px] shrink-0 cursor-pointer rounded-[6px] align-middle tracking-normal focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand max-lg:[zoom:0.55]", away && "opacity-0")}
+      className={cn("relative mx-[0.12em] inline-block h-[176px] w-[140px] shrink-0 cursor-pointer rounded-[6px] align-middle tracking-normal lg:-mt-[100px] lg:-mb-[14px] lg:align-baseline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand max-lg:[zoom:0.55]", away && "opacity-0")}
       initial="rest" whileHover="hover" animate="rest"
     >
       <span className="absolute left-0 block origin-top-left" style={{ top: MINI_TOPO, width: ENV_W, height: ENV_H, scale: String(MINI) }} data-envelope>

@@ -144,7 +144,7 @@ function PhotoTile() {
   )
 }
 
-function Sticky({ hidden, lang }: { hidden: string; lang: "en" | "pt" }) {
+function Sticky({ lang }: { lang: "en" | "pt" }) {
   const a = STICKER_ART[lang]
   const art = useMemo(() => [
     { d: a.rect, fill: "#0F43FF" },
@@ -152,8 +152,9 @@ function Sticky({ hidden, lang }: { hidden: string; lang: "en" | "pt" }) {
     { d: a.text, fill: "#ffffff", atop: true },
   ], [a])
   return (
-    <span className="relative inline-block">
-      <span className="text-hollow">{hidden}</span>
+    <span className="relative mx-[0.2em] inline-block h-[0.95em] w-[1.9em] align-middle">
+      {/* marca que aparece quando o sticker sai */}
+      <VhLogo className="absolute left-1/2 top-1/2 w-[0.75em] -translate-x-1/2 -translate-y-1/2 text-hollow" />
       {/* sticker de vinil (21st.dev): puxa pela borda para descolar; volta sozinho */}
       <span className="absolute left-1/2 top-1/2 z-10 h-[2.1em] w-[2.5em] -translate-x-1/2 -translate-y-1/2 -rotate-6">
         <StickerPeel
@@ -171,27 +172,23 @@ function Sticky({ hidden, lang }: { hidden: string; lang: "en" | "pt" }) {
   )
 }
 
+/**
+ * Uma frase por linha, todas começando na mesma margem do resto da página. Os
+ * objetos ficam na ponta das linhas e nunca atravessam duas: assim a leitura
+ * vai direto da esquerda para a direita. No celular o texto corre solto.
+ */
 function Hero({ away, onReceipt }: { away: boolean; onReceipt: (el: HTMLElement) => void }) {
   const lang = useLang()
   const h = COPY[lang].hero
-  const big = "font-narrow text-[44px] leading-[52px] tracking-[-0.02em] text-ink-2 sm:text-[60px] sm:leading-[68px] lg:text-[min(80px,5.5vw)] lg:leading-[1.1]"
+  const linha = "lg:block lg:whitespace-nowrap"
   return (
-    <section id="top" className="px-5 pt-16 md:pt-[150px]">
-      {/* desktop: 4 linhas como no Kite */}
-      <div className={cn(big, "hidden flex-col items-center lg:flex")}>
-        <div className="flex items-center whitespace-nowrap">{h.l1a}<PhotoTile />{h.l1b}</div>
-        <div className="flex items-center whitespace-nowrap">{h.l2a}{!h.l2a.endsWith("-") && <span className="w-[0.25em]" />}<Sticky hidden={h.l2hidden} lang={lang} /><span className="ml-[0.28em]">{h.l2b}</span></div>
-        <div className="flex items-center gap-[22px]">
-          <div className="flex flex-col items-end whitespace-nowrap"><span>{h.l3a}</span><span>{h.l4a}</span></div>
-          <HeroEnvelope kicker={h.envelopeKicker} away={away} onOpen={onReceipt} />
-          <div className="flex flex-col items-start whitespace-nowrap"><span>{h.l3b}</span><span className="text-faint">{h.l4b}</span></div>
-        </div>
-      </div>
-      {/* celular e tablet: texto corrido */}
-      <div className={cn(big, "text-center lg:hidden")}>
-        {h.l1a}<PhotoTile />{h.l1b} {h.l2a}<Sticky hidden={h.l2hidden} lang={lang} /> {h.l2b} {h.l3a} {h.l4a}{" "}
-        <HeroEnvelope kicker={h.envelopeKicker} away={away} onOpen={onReceipt} /> {h.l3b} <span className="text-faint">{h.l4b}</span>
-      </div>
+    <section id="top" className="px-5 pt-16 md:px-[120px] md:pt-[150px]">
+      <h1 className="font-narrow text-[44px] leading-[52px] font-normal tracking-[-0.02em] text-ink-2 sm:text-[60px] sm:leading-[68px] lg:text-[min(84px,calc((100vw-240px)/16.8))] lg:leading-[1.14]">
+        <span className={linha}>{h.l1[0]}<PhotoTile />{h.l1[1]} <HeroEnvelope kicker={h.envelopeKicker} away={away} onOpen={onReceipt} /></span>{" "}
+        <span className={linha}>{h.l2}</span>{" "}
+        <span className={linha}>{h.l3}<Sticky lang={lang} /></span>{" "}
+        <span className={linha}>{h.l4[0]} <span className="text-faint">{h.l4[1]}</span></span>
+      </h1>
     </section>
   )
 }
