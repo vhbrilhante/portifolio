@@ -4,7 +4,7 @@
  * victor.log num envelope), bio + info, grade de trabalhos e Porto Velho em
  * pixel art no rodapé, com dia/noite, chat com som de teclado e EN/PT.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
   ArrowUpRightIcon, ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
@@ -20,8 +20,7 @@ import { Cloud, type CloudSize } from "./Cloud"
 import { PixelTown } from "./cenario/PixelTown"
 import { BorrowCardModal } from "./BorrowCard"
 import { HeroEnvelope } from "./Envelope"
-import { STICKER_ART } from "./sticker-art"
-import { StickerPeel } from "@/components/ui/sticker-peel"
+import { Sticky } from "./Sticky"
 import { FoldToolbar } from "@/components/ui/fold-toolbar"
 
 const INSTAGRAM = "https://www.instagram.com/brilhantevh/"
@@ -141,34 +140,6 @@ function PhotoTile() {
         className="size-full rounded-[0.22em] border-[3px] border-white object-cover shadow-[0_8px_16px_-8px_rgba(0,0,0,.45),0_0_0_1px_rgba(0,0,0,.06)]"
       />
     </motion.span>
-  )
-}
-
-function Sticky({ lang }: { lang: "en" | "pt" }) {
-  const a = STICKER_ART[lang]
-  const art = useMemo(() => [
-    { d: a.rect, fill: "#0F43FF" },
-    { d: a.cloud, fill: "#ffffff", atop: true },
-    { d: a.text, fill: "#ffffff", atop: true },
-  ], [a])
-  return (
-    <span className="relative mx-[0.2em] inline-block h-[0.95em] w-[1.9em] align-middle">
-      {/* marca que aparece quando o sticker sai */}
-      <VhLogo className="absolute left-1/2 top-1/2 w-[0.75em] -translate-x-1/2 -translate-y-1/2 text-hollow" />
-      {/* sticker de vinil (21st.dev): puxa pela borda para descolar; volta sozinho */}
-      <span className="absolute left-1/2 top-1/2 z-10 h-[2.1em] w-[2.5em] -translate-x-1/2 -translate-y-1/2 -rotate-6">
-        <StickerPeel
-          key={lang} bleed={420} tilt={-6}
-          art={art} artViewBox={a.viewBox} border={0.07}
-          finishes={["sparkle"]} defaultFinish="sparkle"
-          backing="#e9e9ee" backingInk="#cfcfd8" backingText="vh"
-          controls={false} background="transparent" grid="transparent"
-          ariaLabel={lang === "pt" ? "sticker: aberto a vagas de cloud" : "sticker: open to cloud roles"}
-          onPeelEnd={(removed) => { if (removed) { sfx.pop(); logEvent("hero", "sticker peeled off", "DEBUG") } }}
-          style={{ minHeight: 0, overflow: "visible" }}
-        />
-      </span>
-    </span>
   )
 }
 
