@@ -7,10 +7,11 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import {
-  CertificateIcon, FileTextIcon, FilesIcon, GithubLogoIcon, GraduationCapIcon, InstagramLogoIcon, LinkedinLogoIcon,
+  ArrowDownIcon, ArrowLeftIcon, ArrowUUpLeftIcon, CertificateIcon, FileTextIcon, FilesIcon, GithubLogoIcon, GraduationCapIcon, InstagramLogoIcon, LinkedinLogoIcon,
   ListIcon, NetworkIcon, ReadCvLogoIcon, SquaresFourIcon, StarIcon, type Icon,
 } from "@phosphor-icons/react"
 import { asset, EMAIL, GITHUB, INSTAGRAM, LINKEDIN } from "@/content"
+import { Seta } from "@/components/ui/seta"
 import { cn } from "@/lib/utils"
 import { logEvent } from "./log-bus"
 import { useLang } from "./i18n"
@@ -49,7 +50,7 @@ function Linha({ icone: Icone, nome, sub, fim, href }: { icone: Icon; nome: stri
     <>
       <span className="grid size-9 shrink-0 place-items-center rounded-[8px] bg-chip text-ink-2 transition-colors group-hover/linha:bg-chip-2"><Icone className="size-[18px]" /></span>
       <span className="min-w-0 grow font-label text-[14px] leading-5">
-        <span className="block truncate font-semibold text-ink-2">{nome}</span>
+        <span className="block truncate font-semibold text-ink-2">{href ? <Seta>{nome}</Seta> : nome}</span>
         <span className="block truncate font-medium text-muted">{sub}</span>
       </span>
       {fim && <span className="shrink-0 self-start font-label text-[13px] leading-5 font-medium text-faint">{fim}</span>}
@@ -57,7 +58,7 @@ function Linha({ icone: Icone, nome, sub, fim, href }: { icone: Icon; nome: stri
   )
   const cls = "group/linha flex items-center gap-3"
   return href
-    ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className={cn(cls, foco, "rounded-[8px]")}>{dentro}</a>
+    ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className={cn(cls, foco, "seta-gatilho rounded-[8px]")}>{dentro}</a>
     : <div className={cls}>{dentro}</div>
 }
 
@@ -112,7 +113,7 @@ function Vitrine({ ativa, rotulo }: { ativa: boolean; rotulo: string }) {
       type="button" aria-label={rotulo}
       onClick={() => { document.getElementById("work")?.scrollIntoView({ behavior: parado ? "auto" : "smooth" }); logEvent("profile", "went to work", "INFO") }}
       onPointerEnter={() => setPausa(true)} onPointerLeave={() => setPausa(false)} onFocus={() => setPausa(true)} onBlur={() => setPausa(false)}
-      className={cn("group/vitrine relative block aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-[10px] bg-stage ring-1 ring-line dark:brightness-[.88]", foco)}
+      className={cn("seta-gatilho group/vitrine relative block aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-[10px] bg-stage ring-1 ring-line dark:brightness-[.88]", foco)}
     >
       <AnimatePresence initial={false}>
         <motion.span
@@ -123,7 +124,7 @@ function Vitrine({ ativa, rotulo }: { ativa: boolean; rotulo: string }) {
           {VITRINE[i].el}
         </motion.span>
       </AnimatePresence>
-      <span className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/45 px-4 py-2 font-label text-[14px] leading-5 font-semibold text-white backdrop-blur-[6px] transition-transform duration-200 group-hover/vitrine:scale-105 group-active/vitrine:scale-95">{rotulo}</span>
+      <span className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/45 px-4 py-2 font-label text-[14px] leading-5 font-semibold text-white backdrop-blur-[6px] transition-transform duration-200 group-hover/vitrine:scale-105 group-active/vitrine:scale-95"><Seta de={ArrowDownIcon} para={ArrowDownIcon}>{rotulo}</Seta></span>
     </button>
   )
 }
@@ -288,9 +289,9 @@ export function Profile() {
   return (
     <section id="profile" className="mx-auto mt-24 max-w-[1000px] px-5 md:mt-[190px]">
       <header className="grid items-end gap-x-20 gap-y-3 lg:grid-cols-2">
-        <button type="button" onClick={() => abrir("perfil")} disabled={vista === "perfil"} className={cn("justify-self-start rounded-[4px] text-left font-label text-[15px] leading-6 enabled:cursor-pointer", foco)}>
+        <button type="button" onClick={() => abrir("perfil")} disabled={vista === "perfil"} className={cn("seta-gatilho justify-self-start rounded-[4px] text-left font-label text-[15px] leading-6 enabled:cursor-pointer", foco)}>
           <span className="block font-semibold text-ink-2">victor brilhante</span>
-          <span className="block font-medium text-faint">{vista === "perfil" ? t.papel : `← ${t.voltar}`}</span>
+          <span className="block font-medium text-faint">{vista === "perfil" ? t.papel : <Seta de={ArrowUUpLeftIcon} para={ArrowLeftIcon}>{t.voltar}</Seta>}</span>
         </button>
         <div className="flex items-center justify-between">
           <div className="-ml-[7px] flex gap-1">{aba("skills", FilesIcon)}{aba("stack", StarIcon)}</div>

@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
-  ArrowUpRightIcon, ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
+  ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
   ShieldCheckIcon, SpeakerHighIcon, SpeakerSlashIcon, SunIcon, XIcon,
 } from "@phosphor-icons/react"
 import { asset, EMAIL } from "@/content"
@@ -23,6 +23,7 @@ import { HeroEnvelope } from "./Envelope"
 import { Profile } from "./Profile"
 import { Sticky } from "./Sticky"
 import { FoldToolbar } from "@/components/ui/fold-toolbar"
+import { Seta } from "@/components/ui/seta"
 
 /* ───────── estado global pequeno ───────── */
 function useSfxOn() {
@@ -295,7 +296,7 @@ function Card({ card }: { card: WorkCard }) {
       <div className="flex items-center justify-between">
         <h3 className="font-narrow text-[22px] leading-[26px] text-ink-2">
           {card.href
-            ? <a href={card.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">{card.title}<ArrowUpRightIcon className="size-4 text-muted" aria-hidden="true" /></a>
+            ? <a href={card.href} target="_blank" rel="noreferrer" className="seta-gatilho inline-block rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-accent"><Seta>{card.title}</Seta></a>
             : card.title}{card.id === "experiments" && <span className="text-accent">!!!</span>}
         </h3>
         <span className="tag">{card.tag}</span>
@@ -360,7 +361,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
         {sent.length > 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex flex-col items-start gap-2">
             <p className="max-w-[80%] rounded-[12px] rounded-bl-[4px] bg-bubble px-3 py-2 text-ink-2">{c.reply}</p>
-            <a href={mail} className="rounded-[4px] border border-edge px-2.5 py-1 text-[12px] text-ink-2 hover:bg-bubble">{c.send}</a>
+            <a href={mail} className="seta-gatilho rounded-[4px] border border-edge px-2.5 py-1 text-[12px] text-ink-2 hover:bg-bubble"><Seta>{c.send}</Seta></a>
           </motion.div>
         )}
       </div>
