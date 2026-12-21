@@ -40,6 +40,8 @@ type Copy = {
     envelopeKicker: string
   }
   receipt: { title: string; hint: string; close: string; footer: string }
+  card: { author: string; title: string; titleLabel: string; date: string; name: string; signHere: string; total: string; back: string; undo: string; done: string; close: string; hint: string; hintSigned: string }
+  theme: { label: string; day: string; night: string; auto: string }
   bio: { label: string; text: [string, string, string]; work: string }
   rows: { what: string; when: string }[]
   info: { label: string; github: string; instagram: string; linkedin: string; linkedinValue: string; resume: string; resumeValue: string }
@@ -59,12 +61,20 @@ export const COPY: Record<Lang, Copy> = {
       l2a: "I’m a Porto Velho-", l2hidden: "based", l2b: "infra nerd",
       sticky: ["open to", "cloud roles"],
       l3a: "and network", l4a: "intern", l3b: "watching systems that", l4b: "can’t afford to go down.",
-      envelopeKicker: "from the logs of",
+      envelopeKicker: "from the portfolio of",
     },
     receipt: {
       title: "victor.log", hint: "click to open the log", close: "close",
       footer: "you read this far. that counts as a visit :)",
     },
+    card: {
+      author: "author", title: "portfolio, 2026", titleLabel: "title", date: "date", name: "borrower’s name",
+      signHere: "sign here", total: "total borrowers:", back: "caught you snooping.",
+      undo: "undo", done: "sign the card", close: "close",
+      hint: "Sign the empty line, then press the check. Drag the card sideways to turn it over.",
+      hintSigned: "Your line is on the card. Drag it sideways to turn it over.",
+    },
+    theme: { label: "theme", day: "day", night: "night", auto: "auto" },
     bio: {
       label: "bio",
       text: [
@@ -112,12 +122,20 @@ export const COPY: Record<Lang, Copy> = {
       l2a: "sou infra nerd de Porto", l2hidden: "Velho", l2b: "e",
       sticky: ["aberto a", "vagas de cloud"],
       l3a: "estagiário", l4a: "de redes", l3b: "de olho em sistemas que", l4b: "não podem cair.",
-      envelopeKicker: "dos logs de",
+      envelopeKicker: "do portfólio de",
     },
     receipt: {
       title: "victor.log", hint: "clique para abrir o log", close: "fechar",
       footer: "você leu até aqui. isso conta como visita :)",
     },
+    card: {
+      author: "autor", title: "portfólio, 2026", titleLabel: "título", date: "data", name: "assinatura do leitor",
+      signHere: "assine aqui", total: "total de leitores:", back: "te peguei bisbilhotando.",
+      undo: "desfazer", done: "assinar a ficha", close: "fechar",
+      hint: "Assine a linha vazia e aperte o check. Arraste a ficha para o lado para virar.",
+      hintSigned: "Sua linha está na ficha. Arraste para o lado para virar.",
+    },
+    theme: { label: "tema", day: "dia", night: "noite", auto: "auto" },
     bio: {
       label: "bio",
       text: [

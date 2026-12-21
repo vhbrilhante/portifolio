@@ -4,10 +4,10 @@
  * victor.log num envelope), bio + info, grade de trabalhos e Porto Velho em
  * traço no rodapé, com dia/noite, chat com som de teclado e EN/PT.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
-  ArrowUpRightIcon, ChatCircleIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
+  ArrowUpRightIcon, ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
   ShieldCheckIcon, SpeakerHighIcon, SpeakerSlashIcon, SunIcon, XIcon,
 } from "@phosphor-icons/react"
 import { asset, EMAIL, GITHUB, LINKEDIN } from "@/content"
@@ -17,6 +17,10 @@ import { logEvent, onLog } from "@/oldnet/log-bus"
 import { VhLogo } from "@/oldnet/parts"
 import { COPY, setLang, useLang, type WorkCard } from "./i18n"
 import { Cloud, TownScene } from "./Scene"
+import { BorrowCardModal } from "./BorrowCard"
+import { STICKER_ART } from "./sticker-art"
+import { StickerPeel } from "@/components/ui/sticker-peel"
+import { FoldToolbar } from "@/components/ui/fold-toolbar"
 
 const INSTAGRAM = "https://www.instagram.com/brilhantevh/"
 
@@ -27,14 +31,30 @@ function useSfxOn() {
   return on
 }
 
-function useNight() {
-  const [night, setNight] = useState(() => {
-    try { return localStorage.getItem("town-night") === "1" } catch { return false }
+type ThemeMode = "day" | "night" | "auto"
+
+/** Tema do rodapé: dia, noite ou auto (segue o tema do sistema). */
+function useTheme() {
+  const [mode, setMode] = useState<ThemeMode>(() => {
+    try {
+      const m = localStorage.getItem("town-theme")
+      if (m === "day" || m === "night" || m === "auto") return m
+      return localStorage.getItem("town-night") === "1" ? "night" : "day"
+    } catch { return "day" }
   })
+  const [sysDark, setSysDark] = useState(() => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false)
   useEffect(() => {
-    try { localStorage.setItem("town-night", night ? "1" : "0") } catch { /* sem storage */ }
-  }, [night])
-  return [night, setNight] as const
+    const mq = window.matchMedia?.("(prefers-color-scheme: dark)")
+    if (!mq) return
+    const on = () => setSysDark(mq.matches)
+    mq.addEventListener("change", on)
+    return () => mq.removeEventListener("change", on)
+  }, [])
+  useEffect(() => {
+    try { localStorage.setItem("town-theme", mode) } catch { /* sem storage */ }
+  }, [mode])
+  const night = mode === "night" || (mode === "auto" && sysDark)
+  return { mode, setMode, night }
 }
 
 /** Som de tecla: clique curto com ruído filtrado e tom levemente aleatório. */
@@ -117,56 +137,56 @@ function PhotoTile() {
   )
 }
 
-function Sticky({ hidden, note }: { hidden: string; note: [string, string] }) {
-  const [peel, setPeel] = useState(false)
+function Sticky({ hidden, lang }: { hidden: string; lang: "en" | "pt" }) {
+  const a = STICKER_ART[lang]
+  const art = useMemo(() => [
+    { d: a.rect, fill: "#0F43FF" },
+    { d: a.cloud, fill: "#ffffff", atop: true },
+    { d: a.text, fill: "#ffffff", atop: true },
+  ], [a])
   return (
-    <span
-      className="relative inline-block cursor-default"
-      onPointerEnter={() => { setPeel(true); sfx.tick() }}
-      onPointerLeave={() => setPeel(false)}
-      onClick={() => setPeel((p) => !p)}
-    >
+    <span className="relative inline-block">
       <span className="text-[#d3d3d3]">{hidden}</span>
-      <motion.span
-        aria-hidden="true"
-        className="absolute flex origin-left items-center justify-center bg-[#fbfbf8]/95 font-label leading-[1.2] tracking-normal text-[#4a4a4a] shadow-[0_6px_12px_-6px_rgba(0,0,0,.3),0_0_0_1px_rgba(0,0,0,.05)] [background-image:linear-gradient(90deg,#e4e4de_0,#fbfbf8_16px)]"
-        style={{ fontSize: "0.2em", width: "8.4em", height: "4em", left: "2.4em", top: "1.2em" }}
-        animate={peel ? { rotate: -16, x: 18, y: -10, skewY: -4 } : { rotate: -6, x: 0, y: 0, skewY: 0 }}
-        transition={{ type: "spring", stiffness: 300, damping: 18 }}
-      >
-        <span className="text-center">{note[0]}<br />{note[1]}</span>
-      </motion.span>
+      {/* sticker de vinil (21st.dev): puxa pela borda para descolar; volta sozinho */}
+      <span className="absolute left-1/2 top-1/2 z-10 h-[2.1em] w-[2.5em] -translate-x-1/2 -translate-y-1/2 -rotate-6">
+        <StickerPeel
+          key={lang}
+          art={art} artViewBox={a.viewBox} border={0.07}
+          finishes={["sparkle"]} defaultFinish="sparkle"
+          backing="#e9e9ee" backingInk="#cfcfd8" backingText="vh"
+          controls={false} background="transparent" grid="transparent"
+          ariaLabel={lang === "pt" ? "sticker: aberto a vagas de cloud" : "sticker: open to cloud roles"}
+          onPeelEnd={(removed) => { if (removed) { sfx.pop(); logEvent("hero", "sticker peeled off", "DEBUG") } }}
+          style={{ minHeight: 0 }}
+        />
+      </span>
     </span>
   )
 }
 
-const RECEIPT = [
-  { lvl: "INFO", msg: "cambridge b2 · 173" },
-  { lvl: "INFO", msg: "seduc-ro network intern" },
-  { lvl: "INFO", msg: "afya cs 50%" },
-  { lvl: "INFO", msg: "grafana + elastic + azure" },
-  { lvl: "INFO", msg: "firewall policy shipped" },
-  { lvl: "WARN", msg: "coffee low" },
-  { lvl: "INFO", msg: "looking for cloud" },
-]
-
 function Envelope({ kicker, onOpen }: { kicker: string; onOpen: () => void }) {
   return (
     <motion.button
-      type="button" onClick={onOpen} aria-label="victor.log"
+      type="button" onClick={onOpen} aria-label={kicker}
       className="relative mx-[0.12em] inline-block h-[176px] w-[124px] shrink-0 cursor-pointer align-middle max-lg:[zoom:0.55]"
       initial="rest" whileHover="hover" animate="rest"
     >
       <motion.span
-        variants={{ rest: { y: 0, rotate: -2 }, hover: { y: -26, rotate: 2 } }}
+        variants={{ rest: { y: 0, rotate: -2 }, hover: { y: -30, rotate: 2 } }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className="absolute left-[14px] top-0 flex h-[124px] w-[96px] flex-col gap-[3px] rounded-[2px] border border-[#e2e2e2] bg-white px-2 py-[9px] text-left font-term"
+        className="absolute left-[16px] top-0 flex h-[128px] w-[92px] flex-col rounded-[2px] border border-[#e2e2e2] bg-[#f4f3ef] px-[7px] py-[7px] text-left font-term text-[#333]"
       >
-        <span className="text-[8px] font-bold leading-[10px] text-ink-2">victor.log</span>
-        <span className="text-[6.5px] leading-[8px] text-[#9a9a9a]">- - - - - - - - - - -</span>
-        {RECEIPT.slice(0, 5).map((r) => (
-          <span key={r.msg} className={cn("truncate text-[6.5px] leading-[8px]", r.lvl === "WARN" ? "text-[#c77700]" : "text-[#555]")}>{r.lvl} {r.msg}</span>
-        ))}
+        <span className="flex justify-between text-[6px] leading-[7px]"><span>004.6</span><span>c.1</span></span>
+        <span className="mt-[3px] border-b border-[#cfcfcf] pl-2 text-[6px] leading-[8px]">b., victor</span>
+        <span className="mt-[2px] border-b border-[#cfcfcf] pl-2 text-[6px] leading-[8px]">portfolio</span>
+        <span className="mt-[4px] grid grid-cols-[22px_1fr] border-y border-[#9a9a9a]">
+          {Array.from({ length: 6 }, (_, i) => (
+            <span key={i} className="contents">
+              <span className="h-[11px] border-r border-b border-[#d6d6d6] text-[5px] leading-[11px]">{i === 0 ? "sep 30" : ""}</span>
+              <span className="h-[11px] border-b border-[#d6d6d6] pl-1 font-hand text-[9px] leading-[11px] text-[#1f2a5c]">{i === 0 ? "victor b." : ""}</span>
+            </span>
+          ))}
+        </span>
       </motion.span>
       <span className="absolute left-0 top-[74px] flex h-[102px] w-[124px] flex-col items-center justify-center gap-0.5 pb-2 rounded-[3px] border border-[#e3d9c2] bg-[#f1ebdc] shadow-[0_12px_20px_-12px_rgba(0,0,0,.4)]">
         <svg className="absolute left-0 top-0" width="124" height="28" viewBox="0 0 124 28" aria-hidden="true"><path d="M1 1 L62 24 L123 1" fill="none" stroke="#e0d5bc" strokeWidth="1.2" /></svg>
@@ -177,62 +197,16 @@ function Envelope({ kicker, onOpen }: { kicker: string; onOpen: () => void }) {
   )
 }
 
-function ReceiptModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const c = COPY[useLang()].receipt
-  useEffect(() => {
-    if (!open) return
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose() }
-    document.addEventListener("keydown", esc)
-    return () => document.removeEventListener("keydown", esc)
-  }, [open, onClose])
-  const today = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }).toLowerCase()
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#f7f7f7]/80 backdrop-blur-[6px]"
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}
-        >
-          <motion.div
-            onClick={(e) => e.stopPropagation()}
-            initial={{ y: 80, rotate: -4, scale: 0.6 }} animate={{ y: 0, rotate: -1.5, scale: 1 }} exit={{ y: 60, scale: 0.7, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 240, damping: 22 }}
-            className="w-[min(340px,88vw)] rounded-[3px] border border-[#e2e2e2] bg-white px-6 py-6 font-term shadow-[0_30px_60px_-30px_rgba(0,0,0,.45)]"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[14px] font-bold text-ink-2">{c.title}</span>
-              <button type="button" onClick={onClose} aria-label={c.close} className="cursor-pointer text-[#8c8c8c] hover:text-ink-2"><XIcon className="size-4" /></button>
-            </div>
-            <p className="mt-1 text-[10px] text-[#9a9a9a]">porto velho, ro · {today}</p>
-            <div className="my-3 border-t border-dashed border-[#d0d0d0]" />
-            <ul className="space-y-1.5">
-              {RECEIPT.map((r, i) => (
-                <motion.li key={r.msg} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.07 }}
-                  className="flex gap-3 text-[12px] leading-[18px]">
-                  <span className={r.lvl === "WARN" ? "text-[#c77700]" : "text-[#19a35b]"}>{r.lvl}</span>
-                  <span className="text-[#3a3a3a]">{r.msg}</span>
-                </motion.li>
-              ))}
-            </ul>
-            <div className="my-3 border-t border-dashed border-[#d0d0d0]" />
-            <p className="font-hand text-[22px] text-ink-2">victor b.</p>
-            <p className="mt-1 text-[10px] text-[#9a9a9a]">{c.footer}</p>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
-}
-
 function Hero({ onReceipt }: { onReceipt: () => void }) {
-  const h = COPY[useLang()].hero
+  const lang = useLang()
+  const h = COPY[lang].hero
   const big = "font-narrow text-[44px] leading-[52px] tracking-[-0.02em] text-ink-2 sm:text-[60px] sm:leading-[68px] xl:text-[80px] xl:leading-[88px]"
   return (
     <section id="top" className="px-5 pt-16 md:pt-[150px]">
       {/* desktop: 4 linhas como no Kite */}
       <div className={cn(big, "hidden flex-col items-center lg:flex")}>
         <div className="flex items-center whitespace-nowrap">{h.l1a}<PhotoTile />{h.l1b}</div>
-        <div className="flex items-center whitespace-nowrap">{h.l2a}{!h.l2a.endsWith("-") && <span className="w-[0.25em]" />}<Sticky hidden={h.l2hidden} note={h.sticky} /><span className="ml-[0.28em]">{h.l2b}</span></div>
+        <div className="flex items-center whitespace-nowrap">{h.l2a}{!h.l2a.endsWith("-") && <span className="w-[0.25em]" />}<Sticky hidden={h.l2hidden} lang={lang} /><span className="ml-[0.28em]">{h.l2b}</span></div>
         <div className="flex items-center gap-[22px]">
           <div className="flex flex-col items-end whitespace-nowrap"><span>{h.l3a}</span><span>{h.l4a}</span></div>
           <Envelope kicker={h.envelopeKicker} onOpen={onReceipt} />
@@ -241,7 +215,7 @@ function Hero({ onReceipt }: { onReceipt: () => void }) {
       </div>
       {/* celular e tablet: texto corrido */}
       <div className={cn(big, "text-center lg:hidden")}>
-        {h.l1a}<PhotoTile />{h.l1b} {h.l2a}<Sticky hidden={h.l2hidden} note={h.sticky} /> {h.l2b} {h.l3a} {h.l4a}{" "}
+        {h.l1a}<PhotoTile />{h.l1b} {h.l2a}<Sticky hidden={h.l2hidden} lang={lang} /> {h.l2b} {h.l3a} {h.l4a}{" "}
         <Envelope kicker={h.envelopeKicker} onOpen={onReceipt} /> {h.l3b} <span className="text-[#8c8c8c]">{h.l4b}</span>
       </div>
     </section>
@@ -551,16 +525,25 @@ function LogPanel({ onClose }: { onClose: () => void }) {
   )
 }
 
-function Dock({ night, onNight, onChat }: { night: boolean; onNight: () => void; onChat: () => void }) {
-  const d = COPY[useLang()].dock
+function Dock({ mode, onMode, onChat }: { mode: ThemeMode; onMode: (m: ThemeMode) => void; onChat: () => void }) {
+  const lang = useLang()
+  const d = COPY[lang].dock
+  const t = COPY[lang].theme
   const btn = "grid size-9 cursor-pointer place-items-center rounded-[8px] text-ink-2 transition-colors hover:bg-[#f0f0f0]"
+  const tools = [
+    { value: "day", label: t.day, icon: <SunIcon /> },
+    { value: "night", label: t.night, icon: <MoonIcon /> },
+    { value: "auto", label: t.auto, icon: <CircleHalfIcon /> },
+  ]
   return (
-    <nav aria-label="dock" className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-[10px] bg-white px-2.5 py-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,.35),0_0_0_1px_rgba(0,0,0,.05)]">
+    <nav aria-label="dock" className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-[12px] bg-white px-2 py-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,.35),0_0_0_1px_rgba(0,0,0,.05)]">
       <button type="button" className={btn} aria-label={d.home} title={d.home} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><HouseIcon className="size-5" /></button>
       <span className="mx-1 h-[18px] w-px bg-[#e2e2e2]" />
-      <button type="button" className={btn} aria-label={night ? d.day : d.night} title={night ? d.day : d.night} onClick={onNight}>
-        {night ? <MoonIcon className="size-5" /> : <SunIcon className="size-5" />}
-      </button>
+      {/* só o tema usa o fold toolbar (21st.dev) */}
+      <FoldToolbar
+        label={t.label} tools={tools} value={mode} onChange={(v) => onMode(v as ThemeMode)}
+        size={36} radius={8} duration={0.35} accent="#0F43FF" direction="right"
+      />
       <a className={btn} href={`mailto:${EMAIL}`} aria-label={d.email} title={d.email}><EnvelopeSimpleIcon className="size-5" /></a>
       <button type="button" className={btn} aria-label={d.chat} title={d.chat} onClick={onChat}><ChatCircleIcon className="size-5" /></button>
     </nav>
@@ -573,7 +556,7 @@ const CLOUDS = [
   { left: "72%", top: 120, w: 60, d: 80 }, { left: "76%", top: 60, w: 48, d: 100 }, { left: "54%", top: 10, w: 44, d: 75 },
 ]
 
-function Town({ night, onNight, onChat, onNoc }: { night: boolean; onNight: () => void; onChat: () => void; onNoc: () => void }) {
+function Town({ night, onNoc }: { night: boolean; onNoc: () => void }) {
   const t = COPY[useLang()].town
   return (
     <footer className={cn("relative mt-16 overflow-hidden transition-colors duration-700", night ? "town-night" : "town-day")} style={{ background: "var(--t-fill)" }}>
@@ -587,7 +570,7 @@ function Town({ night, onNight, onChat, onNoc }: { night: boolean; onNight: () =
       <div className="relative -mt-[110px] h-[300px] sm:h-[400px] lg:h-[520px]">
         <TownScene onOpenNoc={onNoc} labels={t} />
       </div>
-      <Dock night={night} onNight={onNight} onChat={onChat} />
+      <div className="h-20" aria-hidden="true" />
     </footer>
   )
 }
@@ -596,7 +579,7 @@ function Town({ night, onNight, onChat, onNoc }: { night: boolean; onNight: () =
 export default function TownPage() {
   const [receipt, setReceipt] = useState(false)
   const [panel, setPanel] = useState<null | "chat" | "log">(null)
-  const [night, setNight] = useNight()
+  const { mode, setMode, night } = useTheme()
   useEffect(() => installGlobalSfx(), [])
 
   return (
@@ -608,17 +591,20 @@ export default function TownPage() {
           </div>
         ))}
         <TopBar onLogs={() => setPanel("log")} />
-        <Hero onReceipt={() => { setReceipt(true); sfx.whoosh(); logEvent("hero", "receipt opened", "INFO") }} />
+        <Hero onReceipt={() => { setReceipt(true); sfx.whoosh(); logEvent("hero", "borrow card opened", "INFO") }} />
         <BioInfo />
         <WorkGrid />
       </div>
       <Town
         night={night}
-        onNight={() => { setNight(!night); sfx.click(); logEvent("town", night ? "sunrise" : "sunset", "INFO") }}
-        onChat={() => setPanel(panel === "chat" ? null : "chat")}
         onNoc={() => setPanel("log")}
       />
-      <ReceiptModal open={receipt} onClose={() => setReceipt(false)} />
+      <Dock
+        mode={mode}
+        onMode={(m) => { setMode(m); sfx.click(); logEvent("town", `theme ${m}`, "INFO") }}
+        onChat={() => setPanel(panel === "chat" ? null : "chat")}
+      />
+      <BorrowCardModal open={receipt} onClose={() => setReceipt(false)} />
       <AnimatePresence>
         {panel === "chat" && <ChatPanel key="chat" onClose={() => setPanel(null)} />}
         {panel === "log" && <LogPanel key="log" onClose={() => setPanel(null)} />}
