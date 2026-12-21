@@ -9,9 +9,9 @@ const subscribe = (f: () => void) => {
   return () => window.removeEventListener("hashchange", f)
 }
 
-/** Duas abas: a home "town" em "/" e o journal de viagens em "#/trips". */
+/** Duas abas: a home "town" em "/" e o journal de viagens em "#trips". */
 export default function App() {
-  const trips = useSyncExternalStore(subscribe, () => location.hash.startsWith("#/trips"))
+  const trips = useSyncExternalStore(subscribe, () => location.hash.startsWith("#trips"))
   if (!trips) return <TownPage />
   return <Suspense fallback={<div className="min-h-dvh bg-[#0b0b0b]" />}><TripsPage /></Suspense>
 }

@@ -29,7 +29,7 @@ type Options = {
 const SHEETS = 22, SHEET_T = 0.022, COVER_T = 0.045, GAP = 0.006
 const RINGS_Y = [-1.35, -2.15, -2.99, -3.85], RING_R = 0.7, WIRE_R = 0.1
 const FOV = 20
-const REST_YAW = 0.32, PAD_TOP = 92, PAD_BOTTOM = 92
+const REST_YAW = 0.46, PAD_TOP = 92, PAD_BOTTOM = 92
 const { clamp, lerp, damp } = THREE.MathUtils
 
 type Leaf = { p: number; v: number; wait: number; held: boolean; h: number; body?: LeafGeometry; mats?: THREE.MeshStandardMaterial[]; dirty: boolean }
@@ -169,7 +169,8 @@ export class Book {
   private build() {
     const paper = () => new THREE.MeshStandardMaterial({ color: "#f3f2ec", roughness: 0.85, envMapIntensity: 0.12 })
     const cream = new THREE.MeshPhysicalMaterial({ color: "#ece8d8", roughness: 0.42, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.3 })
-    const edge = new THREE.MeshStandardMaterial({ color: "#dcd9ce", roughness: 0.9, envMapIntensity: 0.1 })
+    // dois tons alternados no corte, para dar para contar as folhas
+    const edges = ["#e6e2d6", "#a8a395"].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, envMapIntensity: 0.1 }))
     const solid = (o: THREE.Mesh) => { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; return o }
 
     // capa da frente: rígida, gira na dobradiça das argolas
@@ -195,7 +196,7 @@ export class Book {
     const jitter = (o: THREE.Object3D, i: number) => { o.position.x = 0.025 * Math.sin(i * 1.7); o.position.y = 0.02 * Math.cos(i * 2.3) }
     for (let i = 0; i < count; i++) {
       const body = leafGeometry(height(i), SHEET_T)
-      const mats = [paper(), paper(), edge]
+      const mats = [paper(), paper(), edges[i % 2]]
       const m = solid(new THREE.Mesh(body.geometry, mats))
       jitter(m, i)
       this.book.add(m)
@@ -203,10 +204,13 @@ export class Book {
     }
     // o resto do miolo fica em branco, parado à direita
     const rest = SHEETS - count
-    const blank = new THREE.InstancedMesh(leafGeometry(0, SHEET_T).geometry, [paper(), paper(), edge], rest)
     const o = new THREE.Object3D()
-    for (let i = 0; i < rest; i++) { jitter(o, count + i); o.position.z = height(count + i); o.updateMatrix(); blank.setMatrixAt(i, o.matrix) }
-    this.book.add(solid(blank))
+    for (const tone of [0, 1]) {
+      const mine = Array.from({ length: rest }, (_, i) => count + i).filter((i) => i % 2 === tone)
+      const blank = new THREE.InstancedMesh(leafGeometry(0, SHEET_T).geometry, [paper(), paper(), edges[tone]], mine.length)
+      mine.forEach((i, k) => { jitter(o, i); o.position.z = height(i); o.updateMatrix(); blank.setMatrixAt(k, o.matrix) })
+      this.book.add(solid(blank))
+    }
     this.book.add(solid(new THREE.Mesh(leafGeometry(-topH, COVER_T).geometry, cream)))
 
     // argolas
@@ -221,7 +225,7 @@ export class Book {
   }
 
   private lights() {
-    const key = new THREE.DirectionalLight("#fff1e0", 2.35)
+    const key = new THREE.DirectionalLight("#fff8ef", 1.6)
     key.position.set(-13, 12, 24)
     key.castShadow = true
     key.shadow.mapSize.setScalar(this.el.clientWidth < 700 ? 1024 : 2048)
@@ -229,11 +233,11 @@ export class Book {
     key.shadow.bias = -0.0006
     key.shadow.normalBias = 0.02
     key.shadow.radius = 5
-    const fill = new THREE.DirectionalLight("#d8e6ff", 0.5)
+    const fill = new THREE.DirectionalLight("#e6eeff", 0.45)
     fill.position.set(12, -2, 16)
     const rim = new THREE.DirectionalLight("#ffffff", 0.8)
     rim.position.set(4, 8, -14)
-    this.scene.add(key, fill, rim, new THREE.AmbientLight("#fff", 0.32))
+    this.scene.add(key, fill, rim, new THREE.AmbientLight("#fff", 0.55))
   }
 
   private texture(url: string, use: (t: THREE.Texture) => void) {

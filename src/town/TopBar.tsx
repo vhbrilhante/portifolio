@@ -40,7 +40,7 @@ export function TopBar({ current = "work", dark = false }: { current?: "work" | 
         <span className="hidden sm:inline">{c.openTo} </span>
         {tab("work", "#work", c.work, "hidden sm:inline")}
         <span className="hidden sm:inline"> {c.and} </span>
-        {tab("trips", "#/trips", c.trips)}
+        {tab("trips", "#trips", c.trips)}
       </p>
       <div className="flex items-center gap-2">
         <button
