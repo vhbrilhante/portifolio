@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion"
 import { ArrowCounterClockwiseIcon, CheckIcon, XIcon } from "@phosphor-icons/react"
 import { sfx } from "@/lib/sfx"
-import { logEvent } from "@/oldnet/log-bus"
+import { logEvent } from "./log-bus"
 import { cn } from "@/lib/utils"
 import { COPY, useLang } from "./i18n"
 

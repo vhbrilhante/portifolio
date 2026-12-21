@@ -13,8 +13,8 @@ import {
 import { asset, EMAIL, GITHUB, LINKEDIN } from "@/content"
 import { installGlobalSfx, sfx } from "@/lib/sfx"
 import { cn } from "@/lib/utils"
-import { logEvent, onLog } from "@/oldnet/log-bus"
-import { VhLogo } from "@/oldnet/parts"
+import { logEvent, onLog } from "./log-bus"
+import { VhLogo } from "./logo"
 import { COPY, setLang, useLang, type WorkCard } from "./i18n"
 import { Cloud, TownScene } from "./Scene"
 import { BorrowCardModal } from "./BorrowCard"
@@ -85,7 +85,7 @@ function TopBar({ onLogs }: { onLogs: () => void }) {
   const on = useSfxOn()
   return (
     <header className="relative z-10 flex h-[84px] items-center justify-between px-5 md:h-[108px] md:px-[120px]">
-      <a href="#/town" aria-label="vh" className="block w-[30px] transition-transform hover:rotate-[20deg]">
+      <a href="#" aria-label="vh" className="block w-[30px] transition-transform hover:rotate-[20deg]">
         <VhLogo className="h-[26px] w-[30px]" />
       </a>
       <p className="hidden font-label text-[14px] text-[#6a6a6a] sm:block">
@@ -270,7 +270,7 @@ function BioInfo() {
               <span className="flex flex-col gap-[3px]"><span className="h-[3px] w-[22px] bg-[#bdbdbd]" /><span className="h-[3px] w-[14px] bg-[#d6d6d6]" /></span>
             </span>
           } />
-          <InfoRow href="#/resume" name={c.info.resume} value={c.info.resumeValue} thumb={
+          <InfoRow href={`mailto:${EMAIL}`} name={c.info.resume} value={c.info.resumeValue} thumb={
             <span className="flex size-full flex-col gap-[3px] bg-white px-2 py-[5px]">
               <span className="h-[3px] w-6 bg-[#2a2a2a]" /><span className="h-[2px] w-[38px] bg-[#d0d0d0]" /><span className="h-[2px] w-[34px] bg-[#d0d0d0]" />
             </span>

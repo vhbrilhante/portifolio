@@ -12,7 +12,7 @@
  */
 import { useState, type ReactNode } from "react"
 import { sfx } from "@/lib/sfx"
-import { logEvent } from "@/oldnet/log-bus"
+import { logEvent } from "./log-bus"
 
 export const W = 1920
 export const H = 520

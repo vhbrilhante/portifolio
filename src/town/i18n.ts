@@ -91,7 +91,7 @@ export const COPY: Record<Lang, Copy> = {
     ],
     info: {
       label: "info", github: "github", instagram: "instagram", linkedin: "linkedin", linkedinValue: "say hi",
-      resume: "resume", resumeValue: "take a look",
+      resume: "resume", resumeValue: "on request",
     },
     cards: [
       { id: "observability", title: "observability", tag: "experience", desc: "A log stack with Grafana, Elasticsearch and Azure, so the team stops reading raw logs and starts seeing patterns." },
@@ -152,7 +152,7 @@ export const COPY: Record<Lang, Copy> = {
     ],
     info: {
       label: "info", github: "github", instagram: "instagram", linkedin: "linkedin", linkedinValue: "diga oi",
-      resume: "currículo", resumeValue: "dar uma olhada",
+      resume: "currículo", resumeValue: "sob pedido",
     },
     cards: [
       { id: "observability", title: "observabilidade", tag: "experiência", desc: "Uma stack de logs com Grafana, Elasticsearch e Azure, pra equipe parar de ler log cru e começar a ver padrões." },

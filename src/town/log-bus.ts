@@ -1,8 +1,9 @@
 /*
  * victor.log escuta a própria página: cada clique ou troca de aba vira uma
- * linha nova no terminal. É a observabilidade do site, no próprio site.
+ * linha nova no painel de log. É a observabilidade do site, no próprio site.
  */
-import type { Level, LogLine } from "./content"
+export type Level = "INFO" | "DEBUG" | "WARN"
+export interface LogLine { when: string; level: Level; scope: string; msg: string }
 
 type Listener = (line: LogLine) => void
 const listeners = new Set<Listener>()
