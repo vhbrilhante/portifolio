@@ -8,6 +8,7 @@ import { LocalClock, Toolbar } from "@/components/ui/toolbar"
 import { installGlobalSfx } from "@/lib/sfx"
 import { asset, CAREER, CLOCK, DEGREE_PROGRESS, EMAIL, GITHUB, LINKEDIN, NAV, PROJECTS } from "@/content"
 import Resume from "@/pages/Resume"
+import OldNetHome from "@/oldnet/Home"
 
 /** Mantém a cena da pasta em 684 x 684 (medida do Figma) e escala para caber. */
 function ScaledStage({ size = FOLDER_STAGE_SIZE, children }: { size?: number; children: ReactNode }) {
@@ -50,10 +51,19 @@ export function CopyEmail() {
 export const dotted =
   "text-ink underline decoration-dotted decoration-[0.1em] underline-offset-[0.2em] [text-decoration-skip-ink:none] hover:decoration-solid"
 
+/** Rota = só a parte "#/algo" do hash. Âncoras como "#work" não trocam de página. */
+const routeOf = (h: string) => (h.startsWith("#/") ? h.split("#")[1] : "")
+
 function useHashRoute() {
-  const [hash, setHash] = useState(() => window.location.hash)
+  const [hash, setHash] = useState(() => routeOf(window.location.hash))
   useEffect(() => {
-    const on = () => { setHash(window.location.hash); window.scrollTo(0, 0) }
+    const on = () => {
+      const next = routeOf(window.location.hash)
+      setHash((prev) => {
+        if (prev !== next) window.scrollTo(0, 0)
+        return next
+      })
+    }
     window.addEventListener("hashchange", on)
     return () => window.removeEventListener("hashchange", on)
   }, [])
@@ -169,9 +179,14 @@ function Home() {
 }
 
 export default function App() {
-  const hash = useHashRoute()
+  const route = useHashRoute()
+  if (route === "") return <OldNetHome />
+  return <Classic isResume={route.startsWith("/resume")} />
+}
+
+/** Versão anterior (layout do Figma), em #/classic. O currículo continua nela, em #/resume. */
+function Classic({ isResume }: { isResume: boolean }) {
   useEffect(() => installGlobalSfx(), [])
-  const isResume = hash.startsWith("#/resume")
   return (
     <div className="min-h-dvh px-4 pb-16 pt-10 md:px-10 min-[1180px]:pt-[54px]">
       <div className="mx-auto grid max-w-[1255px] grid-cols-1 gap-x-[84px] min-[1180px]:grid-cols-[487px_684px]">

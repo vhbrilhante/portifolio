@@ -16,6 +16,25 @@ Todo push na `main` publica o site em https://vhbrilhante.github.io/portifolio/
 pelo workflow `.github/workflows/deploy-pages.yml`. Uma vez só: em
 **Settings → Pages → Build and deployment → Source**, escolha **GitHub Actions**.
 
+## Home "old net" (base kree8)
+
+A página inicial (`/`) é a versão baseada no kree8.studio desenhada no Kite
+("Home · Old net (kree8 base)" e "Micro interactions · states"). O layout anterior
+continua em `#/classic`, e o currículo em `#/resume`.
+
+```
+src/oldnet/content.ts      # TEXTOS da home old net (log, empresas, pétalas, abas)
+src/oldnet/Home.tsx        # a página, seção por seção
+src/oldnet/Sidebar.tsx     # menu com pílula deslizante, "worked with", status MSN
+src/oldnet/LogWindow.tsx   # victor.log: tail -f que registra o que o visitante faz
+src/oldnet/Collage.tsx     # polaroids arrastáveis (clique abre o projeto)
+src/oldnet/WorkTray.tsx    # bandeja de trabalhos com abas
+src/oldnet/parts.tsx       # logo vh animável, botão glossy, divisor, marca-texto
+```
+
+Regras de escrita: rótulos, menus, botões e selos em minúsculas; maiúscula só em
+texto longo. Fonte de rótulo é Poppins (substituiu a Silkscreen).
+
 ## Estrutura
 
 ```
