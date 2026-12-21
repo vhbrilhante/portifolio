@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { motion, MotionConfig, useInView } from "framer-motion"
 import {
-  ArrowSquareOutIcon, BrowsersIcon, ChartLineUpIcon, CubeIcon, CursorClickIcon, EnvelopeSimpleIcon, EyeIcon,
+  ArrowRightIcon, ArrowSquareOutIcon, BrowsersIcon, SealCheckIcon, ChartLineUpIcon, CubeIcon, CursorClickIcon, EnvelopeSimpleIcon, EyeIcon,
   FileTextIcon, FolderSimpleIcon, LockSimpleIcon, ListMagnifyingGlassIcon, ShieldCheckIcon, SquaresFourIcon, TreeStructureIcon,
 } from "@phosphor-icons/react"
 import { PhotoMark } from "@/components/ui/inline-mark"
@@ -234,6 +234,16 @@ function Credentials() {
             </div>
           ))}
         </div>
+        {/* o PDF do certificado tem CPF: não vai pro site, só sob pedido */}
+        <a
+          href={`mailto:${EMAIL}?subject=${encodeURIComponent("Linguaskill certificate")}`}
+          onClick={() => logEvent("cambridge", "certificate requested", "INFO")}
+          className="group mt-5 flex items-center gap-2 border-t border-[#EDEEF0] pt-4 text-[13px] text-sub transition-colors hover:text-ink-2"
+        >
+          <SealCheckIcon size={16} weight="fill" className="text-[#2FAE5F]" />
+          certificate available on request
+          <ArrowRightIcon size={13} className="transition-transform group-hover:translate-x-1" />
+        </a>
       </Reveal>
       <Reveal className={card} delay={0.1}>
         <div className="flex items-center justify-between">
