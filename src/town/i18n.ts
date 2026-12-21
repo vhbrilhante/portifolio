@@ -33,10 +33,13 @@ export type WorkCard = { id: string; title: string; tag: string; desc: string; /
 type Copy = {
   openTo: string; work: string; and: string; trips: string; sound: (on: boolean) => string
   hero: {
-    l1a: string; l1b: string
-    l2a: string; l2hidden: string; l2b: string
-    sticky: [string, string]
-    l3a: string; l4a: string; l3b: string; l4b: string
+    /** a foto entra entre as duas partes; o envelope vem no fim da linha */
+    l1: [string, string]
+    l2: string
+    /** o sticker vem no fim da linha */
+    l3: string
+    /** a segunda parte fica em cinza */
+    l4: [string, string]
     envelopeKicker: string
   }
   receipt: { title: string; hint: string; close: string; footer: string }
@@ -61,10 +64,10 @@ export const COPY: Record<Lang, Copy> = {
     openTo: "open to", work: "work", and: "and", trips: "trips",
     sound: (on) => `sound [${on ? "on" : "off"}]`,
     hero: {
-      l1a: "Hey, I’m Victor Brilhante.", l1b: "Halfway through CS,",
-      l2a: "I’m a Porto Velho-", l2hidden: "based", l2b: "infra nerd",
-      sticky: ["open to", "cloud roles"],
-      l3a: "and network", l4a: "intern", l3b: "watching systems that", l4b: "can’t afford to go down.",
+      l1: ["Hey,", "I’m Victor Brilhante."],
+      l2: "Halfway through CS, I’m a Porto Velho-based",
+      l3: "infra nerd and network intern",
+      l4: ["watching systems that", "can’t afford to go down."],
       envelopeKicker: "from the portfolio of",
     },
     receipt: {
@@ -131,10 +134,10 @@ export const COPY: Record<Lang, Copy> = {
     openTo: "aberto a", work: "trabalho", and: "e", trips: "trip",
     sound: (on) => `som [${on ? "on" : "off"}]`,
     hero: {
-      l1a: "Oi, sou Victor Brilhante.", l1b: "Na metade de CC,",
-      l2a: "sou infra nerd de Porto", l2hidden: "Velho", l2b: "e",
-      sticky: ["aberto a", "vagas de cloud"],
-      l3a: "estagiário", l4a: "de redes", l3b: "de olho em sistemas que", l4b: "não podem cair.",
+      l1: ["Oi,", "sou Victor Brilhante."],
+      l2: "Na metade de CC, sou infra nerd de Porto Velho",
+      l3: "e estagiário de redes",
+      l4: ["de olho em sistemas que", "não podem cair."],
       envelopeKicker: "do portfólio de",
     },
     receipt: {
