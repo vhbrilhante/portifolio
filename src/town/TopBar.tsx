@@ -38,7 +38,8 @@ export function TopBar({ current = "work" }: { current?: "work" | "trips" }) {
       </a>
       <p className="font-label text-[14px] text-muted">
         <span className="hidden sm:inline">{c.openTo} </span>
-        {tab("work", "#work", c.work, "hidden sm:inline")}
+        {/* na home abre a folha de trabalhos; na aba trips só volta para a home */}
+        {tab("work", current === "work" ? "#work" : "#", c.work, "hidden sm:inline")}
         <span className="hidden sm:inline"> {c.and} </span>
         {tab("trips", "#trips", c.trips)}
       </p>
