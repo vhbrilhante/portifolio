@@ -1,29 +1,31 @@
 /*
  * Home "town": versão do portfólio inspirada em isablyns.vercel.app.
  * Hero grande com objetos no meio do texto (foto, post-it, recibo do
- * victor.log num envelope), bio + info, grade de trabalhos e Porto Velho em
+ * victor.log num envelope), perfil com os
+ * trabalhos numa folha que sobe por cima, e Porto Velho em
  * pixel art no rodapé, com dia/noite, chat com som de teclado e EN/PT.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
-  ArrowUpRightIcon, ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
-  ShieldCheckIcon, SpeakerHighIcon, SpeakerSlashIcon, SunIcon, XIcon,
+  ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
+  SpeakerHighIcon, SpeakerSlashIcon, SunIcon, XIcon,
 } from "@phosphor-icons/react"
-import { asset, EMAIL, GITHUB, LINKEDIN } from "@/content"
+import { asset, EMAIL } from "@/content"
 import { installGlobalSfx, sfx } from "@/lib/sfx"
-import { cn } from "@/lib/utils"
 import { logEvent, onLog } from "./log-bus"
 import { VhLogo } from "./logo"
-import { COPY, setLang, useLang, type WorkCard } from "./i18n"
-import { Cloud } from "./Scene"
-import { PixelCloud, PixelTown } from "./cenario/PixelTown"
+import { COPY, setLang, useLang } from "./i18n"
+import { Cloud, type CloudSize } from "./Cloud"
+import { PixelTown } from "./cenario/PixelTown"
 import { BorrowCardModal } from "./BorrowCard"
-import { STICKER_ART } from "./sticker-art"
-import { StickerPeel } from "@/components/ui/sticker-peel"
+import { HeroEnvelope } from "./Envelope"
+import { Profile } from "./Profile"
+import { Sticky } from "./Sticky"
+import { useFolhaTrabalhos } from "./folha-trabalhos"
+import { Trabalhos } from "./Trabalhos"
 import { FoldToolbar } from "@/components/ui/fold-toolbar"
-
-const INSTAGRAM = "https://www.instagram.com/brilhantevh/"
+import { Seta } from "@/components/ui/seta"
 
 /* ───────── estado global pequeno ───────── */
 function useSfxOn() {
@@ -34,7 +36,11 @@ function useSfxOn() {
 
 type ThemeMode = "day" | "night" | "auto"
 
-/** Tema do rodapé: dia, noite ou auto (segue o tema do sistema). */
+/**
+ * Tema do site: dia, noite ou auto (segue o tema do sistema). A classe `dark`
+ * no <html> troca a paleta do index.css; o script do index.html já a põe antes
+ * da primeira pintura, lendo o mesmo localStorage.
+ */
 function useTheme() {
   const [mode, setMode] = useState<ThemeMode>(() => {
     try {
@@ -55,6 +61,7 @@ function useTheme() {
     try { localStorage.setItem("town-theme", mode) } catch { /* sem storage */ }
   }, [mode])
   const night = mode === "night" || (mode === "auto" && sysDark)
+  useLayoutEffect(() => { document.documentElement.classList.toggle("dark", night) }, [night])
   return { mode, setMode, night }
 }
 
@@ -87,27 +94,27 @@ function TopBar({ onLogs }: { onLogs: () => void }) {
   return (
     <header className="relative z-10 flex h-[84px] items-center justify-between px-5 md:h-[108px] md:px-[120px]">
       <a href="#" aria-label="vh" className="block w-[30px] transition-transform hover:rotate-[20deg]">
-        <VhLogo className="h-[26px] w-[30px]" />
+        <VhLogo className="h-[26px] w-[30px] text-accent" />
       </a>
-      <p className="hidden font-label text-[14px] text-[#6a6a6a] sm:block">
+      <p className="hidden font-label text-[14px] text-muted sm:block">
         {c.openTo} <span className="text-[10px] text-ink-2">▶</span>{" "}
         <a href="#work" className="text-ink-2 underline underline-offset-2">{c.work}</a> {c.and}{" "}
-        <button type="button" onClick={onLogs} className="cursor-pointer text-[#8c8c8c] underline underline-offset-2 hover:text-ink-2">{c.logs}</button>
+        <button type="button" onClick={onLogs} className="cursor-pointer text-faint underline underline-offset-2 hover:text-ink-2">{c.logs}</button>
       </p>
       <div className="flex items-center gap-2">
         <button
           type="button" data-sfx="1"
           onClick={() => sfx.setEnabled(!on)}
-          className="flex cursor-pointer items-center gap-2 rounded-[2px] bg-[#ececec] px-3 py-2 font-label text-[11px] text-ink-2 transition-colors hover:bg-[#e2e2e2]"
+          className="flex cursor-pointer items-center gap-2 rounded-[2px] bg-chip px-3 py-2 font-label text-[11px] text-ink-2 transition-colors hover:bg-chip-2"
         >
-          {on ? <SpeakerHighIcon className="size-3.5" /> : <SpeakerSlashIcon className="size-3.5 text-[#6a6a6a]" />}
+          {on ? <SpeakerHighIcon className="size-3.5" /> : <SpeakerSlashIcon className="size-3.5 text-muted" />}
           {c.sound(on)}
         </button>
         <button
           type="button"
           onClick={() => { setLang(lang === "en" ? "pt" : "en"); logEvent("town", `language → ${lang === "en" ? "pt" : "en"}`, "INFO") }}
           aria-label={lang === "en" ? "Mudar para português" : "Switch to English"}
-          className="w-[38px] cursor-pointer rounded-[2px] bg-[#ececec] py-2 text-center font-label text-[11px] text-ink-2 transition-colors hover:bg-[#e2e2e2]"
+          className="w-[38px] cursor-pointer rounded-[2px] bg-chip py-2 text-center font-label text-[11px] text-ink-2 transition-colors hover:bg-chip-2"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={lang} className="block" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -6, opacity: 0 }} transition={{ duration: 0.16 }}>
@@ -138,308 +145,23 @@ function PhotoTile() {
   )
 }
 
-function Sticky({ hidden, lang }: { hidden: string; lang: "en" | "pt" }) {
-  const a = STICKER_ART[lang]
-  const art = useMemo(() => [
-    { d: a.rect, fill: "#0F43FF" },
-    { d: a.cloud, fill: "#ffffff", atop: true },
-    { d: a.text, fill: "#ffffff", atop: true },
-  ], [a])
-  return (
-    <span className="relative inline-block">
-      <span className="text-[#d3d3d3]">{hidden}</span>
-      {/* sticker de vinil (21st.dev): puxa pela borda para descolar; volta sozinho */}
-      <span className="absolute left-1/2 top-1/2 z-10 h-[2.1em] w-[2.5em] -translate-x-1/2 -translate-y-1/2 -rotate-6">
-        <StickerPeel
-          key={lang}
-          art={art} artViewBox={a.viewBox} border={0.07}
-          finishes={["sparkle"]} defaultFinish="sparkle"
-          backing="#e9e9ee" backingInk="#cfcfd8" backingText="vh"
-          controls={false} background="transparent" grid="transparent"
-          ariaLabel={lang === "pt" ? "sticker: aberto a vagas de cloud" : "sticker: open to cloud roles"}
-          onPeelEnd={(removed) => { if (removed) { sfx.pop(); logEvent("hero", "sticker peeled off", "DEBUG") } }}
-          style={{ minHeight: 0 }}
-        />
-      </span>
-    </span>
-  )
-}
-
-function Envelope({ kicker, onOpen }: { kicker: string; onOpen: () => void }) {
-  return (
-    <motion.button
-      type="button" onClick={onOpen} aria-label={kicker}
-      className="relative mx-[0.12em] inline-block h-[176px] w-[124px] shrink-0 cursor-pointer align-middle max-lg:[zoom:0.55]"
-      initial="rest" whileHover="hover" animate="rest"
-    >
-      <motion.span
-        variants={{ rest: { y: 0, rotate: -2 }, hover: { y: -30, rotate: 2 } }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className="absolute left-[16px] top-0 flex h-[128px] w-[92px] flex-col rounded-[2px] border border-[#e2e2e2] bg-[#f4f3ef] px-[7px] py-[7px] text-left font-term text-[#333]"
-      >
-        <span className="flex justify-between text-[6px] leading-[7px]"><span>004.6</span><span>c.1</span></span>
-        <span className="mt-[3px] border-b border-[#cfcfcf] pl-2 text-[6px] leading-[8px]">b., victor</span>
-        <span className="mt-[2px] border-b border-[#cfcfcf] pl-2 text-[6px] leading-[8px]">portfolio</span>
-        <span className="mt-[4px] grid grid-cols-[22px_1fr] border-y border-[#9a9a9a]">
-          {Array.from({ length: 6 }, (_, i) => (
-            <span key={i} className="contents">
-              <span className="h-[11px] border-r border-b border-[#d6d6d6] text-[5px] leading-[11px]">{i === 0 ? "sep 30" : ""}</span>
-              <span className="h-[11px] border-b border-[#d6d6d6] pl-1 font-hand text-[9px] leading-[11px] text-[#1f2a5c]">{i === 0 ? "victor b." : ""}</span>
-            </span>
-          ))}
-        </span>
-      </motion.span>
-      <span className="absolute left-0 top-[74px] flex h-[102px] w-[124px] flex-col items-center justify-center gap-0.5 pb-2 rounded-[3px] border border-[#e3d9c2] bg-[#f1ebdc] shadow-[0_12px_20px_-12px_rgba(0,0,0,.4)]">
-        <svg className="absolute left-0 top-0" width="124" height="28" viewBox="0 0 124 28" aria-hidden="true"><path d="M1 1 L62 24 L123 1" fill="none" stroke="#e0d5bc" strokeWidth="1.2" /></svg>
-        <span className="font-label text-[6.5px] tracking-[1px] text-[#8a7f68]">{kicker}</span>
-        <span className="font-hand text-[24px] leading-[26px] text-[#3a342a]">victor b.</span>
-      </span>
-    </motion.button>
-  )
-}
-
-function Hero({ onReceipt }: { onReceipt: () => void }) {
+/**
+ * Uma frase por linha, no centro. Os objetos ficam dentro ou na ponta de uma
+ * linha e nunca atravessam duas: assim a leitura vai direto da esquerda para a
+ * direita. No celular o texto corre solto.
+ */
+function Hero({ away, onReceipt }: { away: boolean; onReceipt: (el: HTMLElement) => void }) {
   const lang = useLang()
   const h = COPY[lang].hero
-  const big = "font-narrow text-[44px] leading-[52px] tracking-[-0.02em] text-ink-2 sm:text-[60px] sm:leading-[68px] xl:text-[80px] xl:leading-[88px]"
+  const linha = "lg:block lg:whitespace-nowrap"
   return (
     <section id="top" className="px-5 pt-16 md:pt-[150px]">
-      {/* desktop: 4 linhas como no Kite */}
-      <div className={cn(big, "hidden flex-col items-center lg:flex")}>
-        <div className="flex items-center whitespace-nowrap">{h.l1a}<PhotoTile />{h.l1b}</div>
-        <div className="flex items-center whitespace-nowrap">{h.l2a}{!h.l2a.endsWith("-") && <span className="w-[0.25em]" />}<Sticky hidden={h.l2hidden} lang={lang} /><span className="ml-[0.28em]">{h.l2b}</span></div>
-        <div className="flex items-center gap-[22px]">
-          <div className="flex flex-col items-end whitespace-nowrap"><span>{h.l3a}</span><span>{h.l4a}</span></div>
-          <Envelope kicker={h.envelopeKicker} onOpen={onReceipt} />
-          <div className="flex flex-col items-start whitespace-nowrap"><span>{h.l3b}</span><span className="text-[#8c8c8c]">{h.l4b}</span></div>
-        </div>
-      </div>
-      {/* celular e tablet: texto corrido */}
-      <div className={cn(big, "text-center lg:hidden")}>
-        {h.l1a}<PhotoTile />{h.l1b} {h.l2a}<Sticky hidden={h.l2hidden} lang={lang} /> {h.l2b} {h.l3a} {h.l4a}{" "}
-        <Envelope kicker={h.envelopeKicker} onOpen={onReceipt} /> {h.l3b} <span className="text-[#8c8c8c]">{h.l4b}</span>
-      </div>
-    </section>
-  )
-}
-
-/* ───────── bio + info ───────── */
-function InfoRow({ thumb, name, value, href }: { thumb: ReactNode; name: string; value: string; href: string }) {
-  return (
-    <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
-      className="group flex h-12 items-center gap-3.5 border-b border-[#e2e2e2]">
-      <span className="relative h-[30px] w-14 shrink-0 overflow-hidden rounded-[2px] border border-[#d9d9d9] transition-transform group-hover:-rotate-3 group-hover:scale-110">{thumb}</span>
-      <span className="w-[120px] shrink-0 font-label text-[13px] text-ink-2">{name}</span>
-      <span className="grow text-right font-label text-[13px] text-ink-2">{value}</span>
-      <ArrowUpRightIcon className="size-3 shrink-0 text-[#6a6a6a] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-    </a>
-  )
-}
-
-const GH_CELLS = ["#0E4429", "#26A641", "#161B22", "#39D353", "#006D32", "#161B22", "#26A641", "#161B22", "#006D32", "#39D353", "#0E4429", "#26A641", "#39D353", "#161B22", "#26A641", "#0E4429", "#161B22", "#006D32", "#39D353", "#26A641", "#0E4429"]
-
-function BioInfo() {
-  const c = COPY[useLang()]
-  return (
-    <section className="mt-24 grid gap-10 px-5 md:mt-[230px] md:grid-cols-2 md:gap-4 md:px-[120px]">
-      <div>
-        <p className="font-label text-[12px] font-medium text-ink-2">{c.bio.label}</p>
-        <p className="mt-3.5 max-w-[820px] font-label text-[14px] leading-[22px] text-[#5a5a5a]">
-          {c.bio.text[0]}<b className="font-semibold text-ink-2">{c.bio.text[1]}</b>{c.bio.text[2]}
-        </p>
-        <p className="mt-6 font-label text-[12px] font-medium text-ink-2">{c.bio.work}</p>
-        <ul className="mt-3 space-y-0.5">
-          {c.rows.map((r) => (
-            <li key={r.what} className="flex justify-between font-label text-[13px] leading-[21px] text-ink-2"><span>{r.what}</span><span>{r.when}</span></li>
-          ))}
-        </ul>
-      </div>
-      <div>
-        <p className="font-label text-[12px] font-medium text-ink-2">{c.info.label}</p>
-        <div className="mt-2">
-          <InfoRow href={GITHUB} name={c.info.github} value="vhbrilhante" thumb={
-            <span className="flex size-full flex-wrap content-start gap-[2px] bg-[#0d1117] px-[5px] py-1">
-              {GH_CELLS.map((col, i) => <span key={i} className="size-[5px]" style={{ background: col }} />)}
-            </span>
-          } />
-          <InfoRow href={INSTAGRAM} name={c.info.instagram} value="@brilhantevh" thumb={
-            <img src={asset("foto-victor-palmeira-thumb.jpg")} alt="" className="size-full object-cover" />
-          } />
-          <InfoRow href={LINKEDIN} name={c.info.linkedin} value={c.info.linkedinValue} thumb={
-            <span className="flex size-full items-center gap-1 bg-[#f3f2ef] px-1.5">
-              <span className="size-3.5 rounded-[2px] bg-[#0a66c2]" />
-              <span className="flex flex-col gap-[3px]"><span className="h-[3px] w-[22px] bg-[#bdbdbd]" /><span className="h-[3px] w-[14px] bg-[#d6d6d6]" /></span>
-            </span>
-          } />
-          <InfoRow href={`mailto:${EMAIL}`} name={c.info.resume} value={c.info.resumeValue} thumb={
-            <span className="flex size-full flex-col gap-[3px] bg-white px-2 py-[5px]">
-              <span className="h-[3px] w-6 bg-[#2a2a2a]" /><span className="h-[2px] w-[38px] bg-[#d0d0d0]" /><span className="h-[2px] w-[34px] bg-[#d0d0d0]" />
-            </span>
-          } />
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ───────── cards de trabalho ───────── */
-function Shot({ id }: { id: string }) {
-  switch (id) {
-    case "observability":
-      return (
-        <div className="flex h-[570px] items-center justify-center bg-[#ececf8]">
-          <div className="flex h-[500px] w-[470px] flex-col gap-3.5 rounded-md border border-[#dcdce6] bg-white p-[18px] shadow-[0_14px_30px_-18px_rgba(20,20,60,.35)]">
-            <div className="flex items-center justify-between"><span className="font-label text-[13px] font-semibold text-ink-2">logs · production</span><span className="font-term text-[10px] text-[#8c8c8c]">last 24h ▾</span></div>
-            <div className="flex gap-2.5">
-              {[["ingest", "#0F43FF", "0,15 14,12 28,13 42,8 56,10 70,6 84,7 98,3 110,5"], ["errors", "#E5484D", "0,16 14,16 28,15 42,16 56,6 70,15 84,16 98,15 110,16"], ["latency", "#19A35B", "0,10 14,11 28,9 42,12 56,10 70,11 84,8 98,10 110,9"]].map(([n, col, pts]) => (
-                <div key={n} className="flex h-[58px] grow flex-col justify-between rounded border border-[#ececec] p-2">
-                  <span className="font-term text-[9px] text-[#8c8c8c]">{n}</span>
-                  <svg width="110" height="20" viewBox="0 0 110 20"><polyline points={pts} fill="none" stroke={col} strokeWidth="1.5" /></svg>
-                </div>
-              ))}
-            </div>
-            <svg width="432" height="150" viewBox="0 0 432 150" className="max-w-full">
-              {[30, 75, 120].map((y) => <line key={y} x1="0" y1={y} x2="432" y2={y} stroke="#f0f0f0" />)}
-              <polyline className="t-draw" points="0,110 36,100 72,104 108,84 144,90 180,70 216,78 252,56 288,64 324,40 360,52 396,30 432,38" fill="none" stroke="#0F43FF" strokeWidth="2" />
-              <polyline points="0,130 36,126 72,128 108,118 144,122 180,112 216,116 252,104 288,110 324,98 360,104 396,92 432,96" fill="none" stroke="#9DB2FF" strokeWidth="2" />
-              <rect x="250" y="0" width="22" height="150" fill="#E5484D" opacity="0.08" />
-            </svg>
-            <div className="flex flex-col border-t border-[#efefef] pt-2 font-term text-[10px] leading-5 text-[#555]">
-              <span>12:04:31 <span className="text-[#19a35b]">INFO </span> api  200 /health</span>
-              <span>12:04:33 <span className="text-[#c77700]">WARN </span> vpn  tunnel retry</span>
-              <span>12:04:35 <span className="text-[#19a35b]">INFO </span> dns  resolved</span>
-              <span>12:04:36 <span className="text-[#e5484d]">ERROR</span> auth timeout</span>
-            </div>
-            <div className="flex gap-1.5">{["grafana", "elasticsearch", "azure"].map((t) => <span key={t} className="tag text-[10px]">{t}</span>)}</div>
-          </div>
-        </div>
-      )
-    case "radar":
-      return (
-        <div className="flex h-[290px] items-center justify-center bg-[#ededed]">
-          <div className="flex h-[222px] w-[470px] flex-col rounded-md bg-[#101214] shadow-[0_14px_30px_-18px_rgba(0,0,0,.6)]">
-            <div className="flex items-center gap-1.5 border-b border-[#22262b] px-3 py-2.5">
-              <span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" />
-              <span className="ml-2 font-term text-[10px] text-[#7a828c]">radar — tail -f app.log</span>
-            </div>
-            <div className="flex flex-col px-3.5 py-2.5 font-term text-[10.5px] leading-[19px] whitespace-pre text-[#c9ced4]">
-              <span><span className="text-[#5b6670]">12:04:31</span>  <span className="text-[#3ddc84]">INFO</span>  api    GET /health 200</span>
-              <span><span className="text-[#5b6670]">12:04:33</span>  <span className="text-[#ffb224]">WARN</span>  vpn    tunnel retry (2/3)</span>
-              <span><span className="text-[#5b6670]">12:04:34</span>  <span className="text-[#3ddc84]">INFO</span>  dns    resolved intranet</span>
-              <span><span className="text-[#5b6670]">12:04:36</span>  <span className="text-[#ff6369]">ERR </span>  auth   timeout after 30s</span>
-              <span><span className="text-[#5b6670]">12:04:38</span>  <span className="text-[#3ddc84]">INFO</span>  api    POST /login 200</span>
-              <span className="t-caret text-[#7ea0ff]">▍</span>
-            </div>
-          </div>
-        </div>
-      )
-    case "redes":
-      return (
-        <div className="relative h-[480px] bg-[#e6e6e6] [background-image:radial-gradient(circle,#c4c4c4_1px,transparent_1.4px)] [background-size:14px_14px]">
-          <svg className="absolute inset-0" width="538" height="480" viewBox="0 0 538 480">
-            <g stroke="#2a2a2a" strokeWidth="1.5" fill="none">
-              <path id="r1" d="M269 120 L269 170" /><path id="r2" d="M269 226 L269 276" />
-              <path id="r3" d="M269 332 L269 352 L120 352 L120 380" /><path d="M269 332 L269 380" /><path id="r4" d="M269 352 L418 352 L418 380" />
-            </g>
-            {["r1", "r2", "r3", "r4"].map((id, i) => (
-              <circle key={id} r="4.5" fill="#0F43FF"><animateMotion dur="1.8s" begin={`${i * 0.45}s`} repeatCount="indefinite"><mpath href={`#${id}`} /></animateMotion></circle>
-            ))}
-          </svg>
-          {[
-            { l: 236, t: 64, n: "internet", icon: "cloud" }, { l: 236, t: 170, n: "fw-edge", icon: "shield" }, { l: 236, t: 276, n: "sw-core", icon: "sw" },
-            { l: 87, t: 380, n: "lab-pc", icon: "pc" }, { l: 236, t: 380, n: "srv-logs", icon: "srv" }, { l: 385, t: 380, n: "ap-01", icon: "ap" },
-          ].map((n) => (
-            <div key={n.n} className="absolute flex h-14 w-[66px] items-center justify-center rounded-lg border-[1.5px] border-[#2a2a2a] bg-white font-term text-[10px] text-[#4a4a4a]" style={{ left: n.l, top: n.t }}>
-              {n.n}
-            </div>
-          ))}
-        </div>
-      )
-    case "cycle":
-      return (
-        <div className="relative h-[360px] overflow-hidden bg-[#2a2a2a]">
-          <img src={asset("foto-victor-palmeira.jpg")} alt="" className="size-full object-cover object-[50%_35%]" />
-          <div className="t-detect absolute left-[26%] top-[27%] h-[63%] w-[54%] border-2 border-brand">
-            <span className="absolute -top-[24px] left-[-2px] bg-brand px-2 font-term text-[11px] leading-[22px] whitespace-nowrap text-white">person · 0.97</span>
-          </div>
-          <div className="t-detect absolute left-[3%] top-[8%] h-[33%] w-[28%] border-2 border-[#3ddc84]" style={{ animationDelay: ".4s" }}>
-            <span className="absolute -top-[24px] left-[-2px] bg-[#3ddc84] px-2 font-term text-[11px] leading-[22px] whitespace-nowrap text-[#0b2a17]">palm · 0.91</span>
-          </div>
-        </div>
-      )
-    case "experiments":
-      return (
-        <div className="group/exp relative h-[440px] overflow-hidden bg-[#e7e2d7]">
-          {[
-            { k: "no. 00", n: "rack y2k", g: "linear-gradient(135deg,#E5484D,#F59E6B)", cls: "left-[-40px] top-[96px] w-[170px] h-[228px] blur-[3px] group-hover/exp:translate-x-6" },
-            { k: "no. 01", n: "pirarara", g: "linear-gradient(135deg,#9C4A1A,#E8A04B 60%,#F3D9A4)", cls: "left-[174px] top-[80px] w-[190px] h-[250px] group-hover/exp:-translate-y-2", main: true },
-            { k: "no. 02", n: "arraia", g: "linear-gradient(135deg,#2F5BD3,#8CC0F2 60%,#F0D98A)", cls: "left-[392px] top-[96px] w-[180px] h-[232px] blur-[2.5px] group-hover/exp:-translate-x-6" },
-          ].map((e) => (
-            <div key={e.k} className={cn("absolute flex flex-col overflow-hidden rounded bg-[#faf8f3] shadow-[0_10px_24px_-14px_rgba(0,0,0,.45)] transition-transform duration-500", e.cls)}>
-              <div className="h-[120px]" style={{ backgroundImage: e.g }} />
-              <div className="flex flex-col gap-1 p-3"><span className="font-term text-[9px] text-[#8c8c8c]">{e.k}</span><span className="font-label text-[13px] text-ink-2">{e.n}</span></div>
-            </div>
-          ))}
-        </div>
-      )
-    default:
-      return (
-        <div className="flex h-[360px] items-center justify-center bg-[#eceeee]">
-          <div className="flex w-[460px] flex-col gap-2.5 rounded-md border border-[#dce0df] bg-white p-4 shadow-[0_14px_30px_-18px_rgba(0,40,30,.35)]">
-            <div className="flex items-center gap-2"><ShieldCheckIcon className="size-4 text-ink-2" /><span className="font-label text-[13px] font-semibold text-ink-2">policy · edge-fw</span></div>
-            <div className="font-term text-[10.5px] text-[#3a3a3a]">
-              <div className="flex border-b border-[#efefef] leading-[26px] text-[#9a9a9a]"><span className="w-7">#</span><span className="w-[110px]">src</span><span className="w-[110px]">dst</span><span className="w-[70px]">port</span><span>action</span></div>
-              {[["1", "lan", "dmz", "443", "allow"], ["2", "vpn-users", "srv-logs", "5601", "allow"], ["3", "any", "lan", "*", "deny"]].map((r) => (
-                <div key={r[0]} className="flex items-center border-b border-[#f3f3f3] leading-[30px] last:border-0">
-                  <span className="w-7">{r[0]}</span><span className="w-[110px]">{r[1]}</span><span className="w-[110px]">{r[2]}</span><span className="w-[70px]">{r[3]}</span>
-                  <span className={cn("rounded-[3px] px-[7px] leading-[18px]", r[4] === "allow" ? "bg-[#e3f6ea] text-[#137a43]" : "bg-[#fde8e8] text-[#b42318]")}>{r[4]}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 flex items-center gap-2.5 font-term text-[10px] text-ink-2">
-              <span>sede</span><span className="t-tunnel h-0 grow border-t-[1.5px] border-dashed border-brand" />
-              <span className="rounded-[3px] border border-brand px-1.5 text-[9px] text-brand">ipsec</span>
-              <span className="t-tunnel h-0 grow border-t-[1.5px] border-dashed border-brand" /><span>escola</span>
-            </div>
-          </div>
-        </div>
-      )
-  }
-}
-
-function Card({ card }: { card: WorkCard }) {
-  return (
-    <motion.article
-      className="group flex flex-col gap-3.5"
-      initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-10% 0px" }}
-      transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
-      onClick={() => logEvent("work", `opened ${card.id}`, "INFO")}
-    >
-      <div className="overflow-hidden rounded-[2px] border border-[#d6d6d6] transition-shadow duration-300 group-hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,.35)]">
-        <div className="origin-center transition-transform duration-500 group-hover:scale-[1.02] max-sm:[zoom:0.66] [&>div]:mx-auto">
-          <Shot id={card.id} />
-        </div>
-      </div>
-      <div className="flex items-center justify-between">
-        <h3 className="font-narrow text-[22px] leading-[26px] text-ink-2">
-          {card.title}{card.id === "experiments" && <span className="text-brand">!!!</span>}
-        </h3>
-        <span className="tag">{card.tag}</span>
-      </div>
-      <p className="max-w-[470px] font-label text-[14px] leading-[22px] text-[#5a5a5a]">{card.desc}</p>
-    </motion.article>
-  )
-}
-
-function WorkGrid() {
-  const cards = COPY[useLang()].cards
-  const by = (id: string) => cards.find((c) => c.id === id)!
-  const cols = [["observability", "cycle"], ["radar", "experiments"], ["redes", "firewall"]]
-  return (
-    <section id="work" className="mt-12 grid gap-11 px-5 md:px-[128px] lg:grid-cols-3 lg:gap-6">
-      {cols.map((col, i) => (
-        <div key={i} className="flex flex-col gap-11">{col.map((id) => <Card key={id} card={by(id)} />)}</div>
-      ))}
+      <h1 className="text-center font-narrow text-[44px] leading-[52px] font-normal tracking-[-0.02em] text-ink-2 sm:text-[60px] sm:leading-[68px] lg:text-[min(84px,calc((100vw-240px)/16.8))] lg:leading-[1.14]">
+        <span className={linha}>{h.l1[0]}<PhotoTile />{h.l1[1]} <HeroEnvelope kicker={h.envelopeKicker} away={away} onOpen={onReceipt} /></span>{" "}
+        <span className={linha}>{h.l2}</span>{" "}
+        <span className={linha}>{h.l3}<Sticky lang={lang} /></span>{" "}
+        <span className={linha}>{h.l4[0]} <span className="text-faint">{h.l4[1]}</span></span>
+      </h1>
     </section>
   )
 }
@@ -450,11 +172,11 @@ function Panel({ title, onClose, closeLabel, children }: { title: string; onClos
     <motion.div
       initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.97 }}
       transition={{ type: "spring", stiffness: 340, damping: 28 }}
-      className="fixed bottom-24 left-1/2 z-40 flex w-[min(380px,92vw)] -translate-x-1/2 flex-col overflow-hidden rounded-[10px] bg-white shadow-[0_24px_48px_-20px_rgba(0,0,0,.4),0_0_0_1px_rgba(0,0,0,.06)]"
+      className="fixed bottom-24 left-1/2 z-40 flex w-[min(380px,92vw)] -translate-x-1/2 flex-col overflow-hidden rounded-[10px] bg-panel shadow-[0_24px_48px_-20px_rgba(0,0,0,.4),0_0_0_1px_var(--c-ring)]"
     >
-      <div className="flex items-center justify-between border-b border-[#eee] px-4 py-2.5">
+      <div className="flex items-center justify-between border-b border-line-soft px-4 py-2.5">
         <span className="font-label text-[12px] font-medium text-ink-2">{title}</span>
-        <button type="button" onClick={onClose} aria-label={closeLabel} className="cursor-pointer text-[#8c8c8c] hover:text-ink-2"><XIcon className="size-4" /></button>
+        <button type="button" onClick={onClose} aria-label={closeLabel} className="cursor-pointer text-faint hover:text-ink-2"><XIcon className="size-4" /></button>
       </div>
       {children}
     </motion.div>
@@ -478,25 +200,25 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
   return (
     <Panel title={c.title} onClose={onClose} closeLabel={c.close}>
       <div className="flex max-h-[300px] min-h-[160px] flex-col gap-2 overflow-y-auto p-4 font-label text-[13px] leading-[19px]">
-        <p className="max-w-[80%] self-start rounded-[12px] rounded-bl-[4px] bg-[#f1f1f1] px-3 py-2 text-ink-2">{c.hello}</p>
+        <p className="max-w-[80%] self-start rounded-[12px] rounded-bl-[4px] bg-bubble px-3 py-2 text-ink-2">{c.hello}</p>
         {sent.map((m, i) => (
           <motion.p key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
             className="max-w-[80%] self-end rounded-[12px] rounded-br-[4px] bg-brand px-3 py-2 text-white">{m}</motion.p>
         ))}
         {sent.length > 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex flex-col items-start gap-2">
-            <p className="max-w-[80%] rounded-[12px] rounded-bl-[4px] bg-[#f1f1f1] px-3 py-2 text-ink-2">{c.reply}</p>
-            <a href={mail} className="rounded-[4px] border border-[#cfcfcf] px-2.5 py-1 text-[12px] text-ink-2 hover:bg-[#f5f5f5]">{c.send}</a>
+            <p className="max-w-[80%] rounded-[12px] rounded-bl-[4px] bg-bubble px-3 py-2 text-ink-2">{c.reply}</p>
+            <a href={mail} className="seta-gatilho rounded-[4px] border border-edge px-2.5 py-1 text-[12px] text-ink-2 hover:bg-bubble"><Seta>{c.send}</Seta></a>
           </motion.div>
         )}
       </div>
-      <form className="flex items-center gap-2 border-t border-[#eee] p-2.5" onSubmit={(e) => { e.preventDefault(); submit() }}>
+      <form className="flex items-center gap-2 border-t border-line-soft p-2.5" onSubmit={(e) => { e.preventDefault(); submit() }}>
         <input
           ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder={c.placeholder}
           onKeyDown={(e) => { if (e.key.length === 1 || e.key === "Backspace" || e.key === "Enter") keyClick() }}
-          className="grow rounded-[6px] bg-[#f5f5f5] px-3 py-2 font-label text-[13px] text-ink-2 outline-none placeholder:text-[#9a9a9a]"
+          className="grow rounded-[6px] bg-bubble px-3 py-2 font-label text-[13px] text-ink-2 outline-none placeholder:text-faint"
         />
-        <button type="submit" aria-label={c.send} className="cursor-pointer rounded-[6px] p-2 text-brand hover:bg-[#f0f3ff]"><PaperPlaneRightIcon className="size-4" /></button>
+        <button type="submit" aria-label={c.send} className="cursor-pointer rounded-[6px] p-2 text-accent hover:bg-accent/10"><PaperPlaneRightIcon className="size-4" /></button>
       </form>
     </Panel>
   )
@@ -526,20 +248,20 @@ function LogPanel({ onClose }: { onClose: () => void }) {
   )
 }
 
-function Dock({ mode, onMode, onChat }: { mode: ThemeMode; onMode: (m: ThemeMode) => void; onChat: () => void }) {
+function Dock({ mode, onMode, onChat, onHome }: { onHome: () => void; mode: ThemeMode; onMode: (m: ThemeMode) => void; onChat: () => void }) {
   const lang = useLang()
   const d = COPY[lang].dock
   const t = COPY[lang].theme
-  const btn = "grid size-9 cursor-pointer place-items-center rounded-[8px] text-ink-2 transition-colors hover:bg-[#f0f0f0]"
+  const btn = "grid size-9 cursor-pointer place-items-center rounded-[8px] text-ink-2 transition-colors hover:bg-bubble"
   const tools = [
     { value: "day", label: t.day, icon: <SunIcon /> },
     { value: "night", label: t.night, icon: <MoonIcon /> },
     { value: "auto", label: t.auto, icon: <CircleHalfIcon /> },
   ]
   return (
-    <nav aria-label="dock" className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-[12px] bg-white px-2 py-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,.35),0_0_0_1px_rgba(0,0,0,.05)]">
-      <button type="button" className={btn} aria-label={d.home} title={d.home} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><HouseIcon className="size-5" /></button>
-      <span className="mx-1 h-[18px] w-px bg-[#e2e2e2]" />
+    <nav aria-label="dock" className="fixed bottom-5 left-1/2 z-40 ml-[calc(var(--barra,0px)/-2)] flex -translate-x-1/2 items-center gap-1 rounded-[12px] bg-panel px-2 py-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,.35),0_0_0_1px_var(--c-ring)]">
+      <button type="button" className={btn} aria-label={d.home} title={d.home} onClick={onHome}><HouseIcon className="size-5" /></button>
+      <span className="mx-1 h-[18px] w-px bg-line" />
       {/* só o tema usa o fold toolbar (21st.dev) */}
       <FoldToolbar
         label={t.label} tools={tools} value={mode} onChange={(v) => onMode(v as ThemeMode)}
@@ -552,60 +274,73 @@ function Dock({ mode, onMode, onChat }: { mode: ThemeMode; onMode: (m: ThemeMode
 }
 
 /* ───────── rodapé: nuvens + cidade ───────── */
-const CLOUDS = [
-  { left: "11%", top: 40, px: 2, d: 70 }, { left: "40%", top: 70, px: 2, d: 90 }, { left: "29%", top: 104, px: 2, d: 110 },
-  { left: "72%", top: 120, px: 2, d: 80 }, { left: "76%", top: 60, px: 2, d: 100 }, { left: "54%", top: 10, px: 2, d: 75 },
+type Sky = { left: string; top: number; size: CloudSize }
+const HERO_SKY: Sky[] = [
+  { left: "13%", top: 92, size: "p" }, { left: "31%", top: 50, size: "m" }, { left: "90%", top: 112, size: "g" }, { left: "79%", top: 720, size: "m" }, { left: "6%", top: 640, size: "p" },
 ]
+const TOWN_SKY: Sky[] = [
+  { left: "11%", top: 40, size: "m" }, { left: "40%", top: 70, size: "g" }, { left: "29%", top: 110, size: "p" },
+  { left: "72%", top: 124, size: "p" }, { left: "76%", top: 56, size: "g" }, { left: "54%", top: 10, size: "m" },
+]
+
+/** Blur preso no pé da tela, atrás do dock: forte embaixo e sumindo para cima. */
+const BLUR = [[1, 100], [2, 76], [5, 54], [10, 34]] as const
+function BottomBlur() {
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[132px]" aria-hidden="true">
+      {BLUR.map(([px, ate]) => {
+        const mask = `linear-gradient(to top, #000 ${ate - 34}%, transparent ${ate}%)`
+        return <div key={px} className="absolute inset-0" style={{ backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)`, maskImage: mask, WebkitMaskImage: mask }} />
+      })}
+    </div>
+  )
+}
 
 function Town({ night, onNoc }: { night: boolean; onNoc: () => void }) {
   const t = COPY[useLang()].town
   return (
-    <footer className={cn("relative mt-16 overflow-hidden transition-colors duration-700", night ? "town-night" : "town-day")} style={{ background: "var(--t-fill)" }}>
+    <footer className="relative mt-16 overflow-hidden" style={{ background: "var(--t-fill)" }}>
       <div className="pointer-events-none relative z-[1] h-[220px]">
-        {CLOUDS.map((c, i) => (
-          <div key={i} className="t-cloud pointer-events-auto absolute" style={{ left: c.left, top: c.top, animationDuration: `${c.d}s`, animationDelay: `${-i * 9}s` }}>
-            <PixelCloud px={c.px} className="transition-transform duration-300 hover:-translate-y-1.5" />
-          </div>
-        ))}
+        {TOWN_SKY.map((c, i) => <Cloud key={i} size={c.size} i={i} className="pointer-events-auto" style={{ left: c.left, top: c.top }} />)}
       </div>
       <div className="relative -mt-[110px]">
         <PixelTown night={night} onOpenNoc={onNoc} labels={t} />
       </div>
-      <div className="h-20" aria-hidden="true" />
+      <div className="h-[132px]" aria-hidden="true" />
     </footer>
   )
 }
 
 /* ───────── página ───────── */
 export default function TownPage() {
-  const [receipt, setReceipt] = useState(false)
+  const [receipt, setReceipt] = useState<HTMLElement | null>(null)
+  const kicker = COPY[useLang()].hero.envelopeKicker
   const [panel, setPanel] = useState<null | "chat" | "log">(null)
   const { mode, setMode, night } = useTheme()
   useEffect(() => installGlobalSfx(), [])
+  const { aberta, abrir, fechar } = useFolhaTrabalhos()
+  const closeReceipt = useCallback(() => setReceipt(null), [])
 
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-[#f7f7f7]">
-      <div className="relative">
-        {[{ l: "13%", t: 88, w: 28 }, { l: "33%", t: 60, w: 42 }, { l: "91%", t: 100, w: 40 }, { l: "80%", t: 740, w: 40 }].map((c, i) => (
-          <div key={i} className="town-day t-bob pointer-events-none absolute hidden md:block" style={{ left: c.l, top: c.t, animationDelay: `${i * 1.3}s` }}>
-            <Cloud w={c.w} />
-          </div>
-        ))}
+    <div className="min-h-dvh overflow-x-hidden bg-paper">
+      <div className="relative" inert={aberta}>
+        <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+          {HERO_SKY.map((c, i) => <Cloud key={i} size={c.size} i={i} className="pointer-events-auto" style={{ left: c.left, top: c.top }} />)}
+        </div>
         <TopBar onLogs={() => setPanel("log")} />
-        <Hero onReceipt={() => { setReceipt(true); sfx.whoosh(); logEvent("hero", "borrow card opened", "INFO") }} />
-        <BioInfo />
-        <WorkGrid />
+        <Hero away={receipt !== null} onReceipt={(el) => { setReceipt(el); sfx.whoosh(); logEvent("hero", "borrow card opened", "INFO") }} />
+        <Profile onTrabalhos={abrir} />
       </div>
-      <Town
-        night={night}
-        onNoc={() => setPanel("log")}
-      />
+      <div inert={aberta}><Town night={night} onNoc={() => setPanel("log")} /></div>
+      <AnimatePresence>{aberta && <Trabalhos key="trabalhos" onFechar={fechar} />}</AnimatePresence>
       <Dock
         mode={mode}
         onMode={(m) => { setMode(m); sfx.click(); logEvent("town", `theme ${m}`, "INFO") }}
+        onHome={() => { fechar(); window.scrollTo({ top: 0, behavior: "smooth" }) }}
         onChat={() => setPanel(panel === "chat" ? null : "chat")}
       />
-      <BorrowCardModal open={receipt} onClose={() => setReceipt(false)} />
+      <BottomBlur />
+      {receipt && <BorrowCardModal origin={receipt} kicker={kicker} onClosed={closeReceipt} />}
       <AnimatePresence>
         {panel === "chat" && <ChatPanel key="chat" onClose={() => setPanel(null)} />}
         {panel === "log" && <LogPanel key="log" onClose={() => setPanel(null)} />}

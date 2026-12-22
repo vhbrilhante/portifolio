@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # todo dia de madrugada (Porto Velho), para o gráfico de contribuições não ficar velho
+  schedule:
+    - cron: "0 7 * * *"
   workflow_dispatch:
 
 permissions:
@@ -24,6 +27,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # se o GitHub não responder, vale o contribuicoes.json do repositório
+      - run: node scripts/github/contribuicoes.mjs
+        continue-on-error: true
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

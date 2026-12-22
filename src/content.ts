@@ -5,3 +5,4 @@ export const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name
 export const EMAIL = "vhbrilhante@"
 export const LINKEDIN = "#"
 export const GITHUB = "https://github.com/vhbrilhante"
+export const INSTAGRAM = "https://www.instagram.com/brilhantevh/"

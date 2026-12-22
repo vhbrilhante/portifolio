@@ -22,7 +22,7 @@ const HT = H + TOPO
 
 type Cor = [number, number, number]
 type Paleta = { papel: Cor; leve: Cor; tinta: Cor; azul: Cor; luz: Cor; rack: Cor }
-/** Mesmas cores de .town-day e .town-night no index.css. */
+/** `papel` é o --c-paper do index.css (claro e escuro): o desenho precisa sumir no fundo da página. */
 const DIA: Paleta = { papel: [247, 247, 247], leve: [160, 167, 182], tinta: [29, 36, 51], azul: [15, 67, 255], luz: [247, 247, 247], rack: [29, 36, 51] }
 const NOITE: Paleta = { papel: [14, 18, 27], leve: [74, 85, 114], tinta: [201, 209, 226], azul: [125, 151, 255], luz: [255, 217, 120], rack: [24, 31, 50] }
 const css = (c: Cor) => `rgb(${c.map(Math.round).join(" ")})`
@@ -305,32 +305,8 @@ export function PixelTown({ night, onOpenNoc, labels }: {
       <div className="absolute" style={area(176, 2, 218, 234)} title={labels.towers} />
       <div className="absolute" style={area(786, 30, 38, 184)} title={labels.tower}
         onPointerEnter={() => { torrePerto.current = true }} onPointerLeave={() => { torrePerto.current = false }} />
-      <button type="button" className="absolute cursor-pointer rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--t-blue)]"
+      <button type="button" className="absolute cursor-pointer rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         style={area(676, 150, 91, 86)} title={labels.noc} aria-label={labels.noc} onClick={onOpenNoc} />
     </div>
-  )
-}
-
-/* ───────── nuvens ───────── */
-const BOLHAS = [[7, 9, 4], [13, 6, 5], [20, 7, 5], [26, 9, 4]]
-const NUVEM = (() => {
-  const dentro = (x: number, y: number) => y <= 12 && (BOLHAS.some(([cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r + 1) || (y >= 9 && x >= 5 && x <= 28))
-  let cheio = "", borda = ""
-  for (let y = 0; y < 14; y++) for (let x = 0; x < 34; x++) {
-    if (!dentro(x, y)) continue
-    const naBorda = !dentro(x - 1, y) || !dentro(x + 1, y) || !dentro(x, y - 1) || !dentro(x, y + 1)
-    if (naBorda) borda += `M${x} ${y}h1v1h-1z`
-    else cheio += `M${x} ${y}h1v1h-1z`
-  }
-  return { cheio, borda: `${borda}M10 9h3v1h-3zM18 5h2v1h-2z` }
-})()
-
-/** Nuvem na mesma grade do rodapé: `px` é o tamanho de cada pixel de arte. */
-export function PixelCloud({ px = 2, className }: { px?: number; className?: string }) {
-  return (
-    <svg viewBox="0 0 34 14" width={34 * px} height={14 * px} shapeRendering="crispEdges" className={className} aria-hidden="true">
-      <path d={NUVEM.cheio} fill="var(--t-fill)" />
-      <path d={NUVEM.borda} fill="var(--t-cloud)" />
-    </svg>
   )
 }

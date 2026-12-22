@@ -2,22 +2,86 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* cores como variáveis: o botão de tema troca tudo de uma vez */
+/* paleta do site: `.dark` no <html> (botão de tema do dock) troca tudo de uma vez */
 :root {
-  --c-paper: #ffffff;
+  --c-paper: #f7f7f7; /* fundo da página; igual ao `papel` de town/cenario/PixelTown.tsx */
+  --c-panel: #ffffff; /* janelas, dock e mocks */
+  --c-stage: #ececee; /* fundo dos cards de trabalho */
+  --c-chip: #ececec; /* botões */
+  --c-chip-2: #e2e2e2; /* botões com o cursor em cima */
+  --c-bubble: #f2f2f2; /* balões e campos */
   --c-ink: #0b0b0b;
-  --c-muted: #7a7a7a;     /* fonte "fraca" */
-  --c-line: #e4e4e4;
-  --c-panel: #f5f5f7;
-  --c-chip: #f0f0f0;
+  --c-ink-2: #1b232b; /* texto principal */
+  --c-soft: #5a5a5a; /* texto corrido */
+  --c-muted: #6a6a6a; /* ícones e apoio */
+  --c-faint: #8c8c8c; /* texto fraco */
+  --c-hollow: #d3d3d3; /* palavra embaixo do sticker */
+  --c-line: #e2e2e2; /* divisórias */
+  --c-line-soft: #eeeeee;
+  --c-edge: #d0d0d0; /* contornos */
+  --c-ring: #0000000f; /* fio em volta do que flutua */
+  --c-accent: #0f43ff; /* azul da marca, legível nos dois fundos */
+  --c-sheet: #f8f7f3; /* papel da ficha */
+  --c-env-1: #f8f4e9; /* papel do envelope */
+  --c-env-2: #f6f1e4;
+  --c-env-3: #f1eadb;
+  --c-env-4: #ece4d1;
+  --c-env-line: #d9ceb4;
+  --c-env-edge: #fffdf6;
 }
 .dark {
-  --c-paper: #0e0e0f;
-  --c-ink: #f2f2f2;
-  --c-muted: #8b8b8b;
-  --c-line: #262628;
-  --c-panel: #18181a;
-  --c-chip: #222224;
+  --c-paper: #0e121b;
+  --c-panel: #181e2b;
+  --c-stage: #141926;
+  --c-chip: #1e2535;
+  --c-chip-2: #2a3348;
+  --c-bubble: #232b3c;
+  --c-ink: #f2f5fa;
+  --c-ink-2: #e6ebf4;
+  --c-soft: #b0b9ca;
+  --c-muted: #98a3b8;
+  --c-faint: #8490a8;
+  --c-hollow: #2f384c;
+  --c-line: #262e40;
+  --c-line-soft: #222a3a;
+  --c-edge: #364058;
+  --c-ring: #ffffff1a;
+  --c-accent: #8aa2ff;
+  --c-sheet: #e6e3da;
+  --c-env-1: #ddd7c7;
+  --c-env-2: #d8d1c0;
+  --c-env-3: #d2cab7;
+  --c-env-4: #cac1ab;
+  --c-env-line: #b3a88c;
+  --c-env-edge: #e8e2d2;
+}
+/* registradas como cor para a troca de tema ser um degradê, não um corte; 700ms linear acompanha o mix do PixelTown */
+@property --c-paper { syntax: "<color>"; inherits: true; initial-value: #f7f7f7; }
+@property --c-panel { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --c-stage { syntax: "<color>"; inherits: true; initial-value: #ececee; }
+@property --c-chip { syntax: "<color>"; inherits: true; initial-value: #ececec; }
+@property --c-chip-2 { syntax: "<color>"; inherits: true; initial-value: #e2e2e2; }
+@property --c-bubble { syntax: "<color>"; inherits: true; initial-value: #f2f2f2; }
+@property --c-ink { syntax: "<color>"; inherits: true; initial-value: #0b0b0b; }
+@property --c-ink-2 { syntax: "<color>"; inherits: true; initial-value: #1b232b; }
+@property --c-soft { syntax: "<color>"; inherits: true; initial-value: #5a5a5a; }
+@property --c-muted { syntax: "<color>"; inherits: true; initial-value: #6a6a6a; }
+@property --c-faint { syntax: "<color>"; inherits: true; initial-value: #8c8c8c; }
+@property --c-hollow { syntax: "<color>"; inherits: true; initial-value: #d3d3d3; }
+@property --c-line { syntax: "<color>"; inherits: true; initial-value: #e2e2e2; }
+@property --c-line-soft { syntax: "<color>"; inherits: true; initial-value: #eeeeee; }
+@property --c-edge { syntax: "<color>"; inherits: true; initial-value: #d0d0d0; }
+@property --c-ring { syntax: "<color>"; inherits: true; initial-value: #0000000f; }
+@property --c-accent { syntax: "<color>"; inherits: true; initial-value: #0f43ff; }
+@property --c-sheet { syntax: "<color>"; inherits: true; initial-value: #f8f7f3; }
+@property --c-env-1 { syntax: "<color>"; inherits: true; initial-value: #f8f4e9; }
+@property --c-env-2 { syntax: "<color>"; inherits: true; initial-value: #f6f1e4; }
+@property --c-env-3 { syntax: "<color>"; inherits: true; initial-value: #f1eadb; }
+@property --c-env-4 { syntax: "<color>"; inherits: true; initial-value: #ece4d1; }
+@property --c-env-line { syntax: "<color>"; inherits: true; initial-value: #d9ceb4; }
+@property --c-env-edge { syntax: "<color>"; inherits: true; initial-value: #fffdf6; }
+@media (prefers-reduced-motion: no-preference) {
+  html { transition: --c-paper 700ms linear, --c-panel 700ms linear, --c-stage 700ms linear, --c-chip 700ms linear, --c-chip-2 700ms linear, --c-bubble 700ms linear, --c-ink 700ms linear, --c-ink-2 700ms linear, --c-soft 700ms linear, --c-muted 700ms linear, --c-faint 700ms linear, --c-hollow 700ms linear, --c-line 700ms linear, --c-line-soft 700ms linear, --c-edge 700ms linear, --c-ring 700ms linear, --c-accent 700ms linear, --c-sheet 700ms linear, --c-env-1 700ms linear, --c-env-2 700ms linear, --c-env-3 700ms linear, --c-env-4 700ms linear, --c-env-line 700ms linear, --c-env-edge 700ms linear; }
 }
 
 @theme {
@@ -25,12 +89,23 @@
   --font-display: "Hina Mincho", ui-serif, Georgia, serif;
   --font-hand: "Caveat", "Segoe Print", cursive;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --color-ink: var(--c-ink);
   --color-paper: var(--c-paper);
-  --color-muted: var(--c-muted);
-  --color-line: var(--c-line);
   --color-panel: var(--c-panel);
+  --color-stage: var(--c-stage);
   --color-chip: var(--c-chip);
+  --color-chip-2: var(--c-chip-2);
+  --color-bubble: var(--c-bubble);
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-soft: var(--c-soft);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+  --color-hollow: var(--c-hollow);
+  --color-line: var(--c-line);
+  --color-line-soft: var(--c-line-soft);
+  --color-edge: var(--c-edge);
+  --color-accent: var(--c-accent);
+  --color-sheet: var(--c-sheet);
   --color-brand: #0f43ff;
 }
 
@@ -38,7 +113,7 @@
   html { -webkit-text-size-adjust: 100%; color-scheme: light; }
   html.dark { color-scheme: dark; }
   body {
-    @apply bg-paper text-ink font-sans antialiased transition-colors duration-300;
+    @apply bg-paper text-ink font-sans antialiased;
   }
 }
 
@@ -49,7 +124,6 @@
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-term: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --font-chunky: "Rubik", ui-sans-serif, system-ui, sans-serif; /* Phudu só tem maiúsculas: trocada */
-  --color-ink-2: #1b232b;
   --color-body: #3a4752;
   --color-sub: #5b6670;
   --color-ghost: #a3acb4;
@@ -163,32 +237,48 @@
 }
 .tag {
   font-family: var(--font-label); font-size: 11px; line-height: 14px; color: var(--color-ink-2);
-  border: 1px solid #bdbdbd; border-radius: 3px; padding: 3px 9px; white-space: nowrap;
+  border: 1px solid var(--c-edge); border-radius: 3px; padding: 3px 9px; white-space: nowrap;
 }
-/* cores das nuvens e do fundo do rodapé; o cenário em pixel art repete estas cores em town/cenario/PixelTown.tsx */
-.town-day {
-  --t-ink: #1d2433; --t-fill: #f7f7f7; --t-soft: #c4c9d2; --t-blue: #0f43ff;
-  --t-lit: #f7f7f7; --t-walk: #efefef; --t-cloud: #b9b9b9;
-}
-.town-night {
-  --t-ink: #dfe5f0; --t-fill: #0e121b; --t-soft: #39425a; --t-blue: #7d97ff;
-  --t-lit: #ffd978; --t-walk: #131826; --t-cloud: #5b6584;
-}
+/* cores das nuvens e do fundo do rodapé */
+:root { --t-fill: var(--c-paper); --t-cloud: #b9b9b9; }
+.dark { --t-cloud: #5b6584; }
 
 @keyframes t-blink { 50% { fill: transparent } }
 
 /* nuvens flutuam devagar de um lado ao outro */
 .t-cloud { animation: t-drift linear infinite alternate; }
 @keyframes t-drift { from { transform: translateX(-60px) } to { transform: translateX(60px) } }
-.t-bob { animation: t-bob 7s ease-in-out infinite; }
-@keyframes t-bob { 50% { transform: translate(14px, -4px) } }
+
+/* seta que troca de lado nos links (components/ui/seta.tsx) */
+.seta {
+  --seta-passo: 1.2em;
+  --seta-tempo: 550ms cubic-bezier(0.33, 1, 0.68, 1);
+  position: relative; display: inline-block; padding-right: var(--seta-passo); white-space: nowrap;
+}
+.seta-texto { display: inline-block; transition: transform var(--seta-tempo); }
+.seta-de, .seta-para {
+  position: absolute; top: 0; bottom: 0; width: var(--seta-passo);
+  display: flex; align-items: center; pointer-events: none; transition: clip-path var(--seta-tempo);
+}
+.seta-de { right: 0; justify-content: flex-end; clip-path: inset(0); }
+.seta-para { left: 0; clip-path: inset(0 100% 0 0); }
+.seta-de svg { width: 0.75em; height: 0.75em; opacity: 0.7; }
+.seta-para svg { width: 0.85em; height: 0.85em; transform: translateX(0.45em); transition: transform var(--seta-tempo); }
+@media (hover: hover) {
+  .seta-gatilho:hover .seta-texto { transform: translateX(var(--seta-passo)); }
+  .seta-gatilho:hover .seta-de { clip-path: inset(0 0 0 100%); }
+  .seta-gatilho:hover .seta-para { clip-path: inset(0); }
+  .seta-gatilho:hover .seta-para svg { transform: none; }
+}
+.seta-gatilho:focus-visible .seta-texto { transform: translateX(var(--seta-passo)); }
+.seta-gatilho:focus-visible .seta-de { clip-path: inset(0 0 0 100%); }
+.seta-gatilho:focus-visible .seta-para { clip-path: inset(0); }
+.seta-gatilho:focus-visible .seta-para svg { transform: none; }
+@media (prefers-reduced-motion: reduce) { .seta { --seta-tempo: 0s; } }
 
 .t-caret { animation: t-blink 1s steps(2, jump-none) infinite; }
-.t-detect { animation: t-scan 2.8s ease-in-out infinite; }
-@keyframes t-scan { 0%, 100% { opacity: 1 } 45% { opacity: .55 } }
 .t-tunnel { background: none; animation: t-dash 1s linear infinite; }
 @keyframes t-dash { to { border-color: var(--color-brand) } }
 
 @media (prefers-reduced-motion: reduce) {
-  .t-cloud, .t-bob, .t-detect { animation: none !important; }
 }
