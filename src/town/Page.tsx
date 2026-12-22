@@ -1,27 +1,29 @@
 /*
  * Home "town": versão do portfólio inspirada em isablyns.vercel.app.
  * Hero grande com objetos no meio do texto (foto, post-it, recibo do
- * victor.log num envelope), bio + info, grade de trabalhos e Porto Velho em
+ * victor.log num envelope), perfil com os
+ * trabalhos numa folha que sobe por cima, e Porto Velho em
  * pixel art no rodapé, com dia/noite, chat com som de teclado e EN/PT.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
   ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
-  ShieldCheckIcon, SpeakerHighIcon, SpeakerSlashIcon, SunIcon, XIcon,
+  SpeakerHighIcon, SpeakerSlashIcon, SunIcon, XIcon,
 } from "@phosphor-icons/react"
 import { asset, EMAIL } from "@/content"
 import { installGlobalSfx, sfx } from "@/lib/sfx"
-import { cn } from "@/lib/utils"
 import { logEvent, onLog } from "./log-bus"
 import { VhLogo } from "./logo"
-import { COPY, setLang, useLang, type WorkCard } from "./i18n"
+import { COPY, setLang, useLang } from "./i18n"
 import { Cloud, type CloudSize } from "./Cloud"
 import { PixelTown } from "./cenario/PixelTown"
 import { BorrowCardModal } from "./BorrowCard"
 import { HeroEnvelope } from "./Envelope"
 import { Profile } from "./Profile"
 import { Sticky } from "./Sticky"
+import { useFolhaTrabalhos } from "./folha-trabalhos"
+import { Trabalhos } from "./Trabalhos"
 import { FoldToolbar } from "@/components/ui/fold-toolbar"
 import { Seta } from "@/components/ui/seta"
 
@@ -164,161 +166,6 @@ function Hero({ away, onReceipt }: { away: boolean; onReceipt: (el: HTMLElement)
   )
 }
 
-/* ───────── cards de trabalho ───────── */
-const QIQ: [string, string?][] = [
-  ["[ETHERNET FRAME]"], ["Proto  :", "8"],
-  ["[IPv4 PACKET]"], ["TTL:", "63"], ["Protocol:", "17"], ["Source:", "192.0.2.53"], ["Target:", "192.0.2.10"],
-  ["[UDP SEGMENT]"], ["Source Port:", "53"],
-  ["[DNS RESPONSE]"], ["Domain:", "example.com"], ["Type:", "A"], ["Resolved IP:", "203.0.113.7"],
-]
-
-function Shot({ id }: { id: string }) {
-  switch (id) {
-    case "observability":
-      return (
-        <div className="flex h-[500px] items-center justify-center bg-[#ececf8] transition-colors duration-500 dark:bg-stage px-6">
-          <div className="flex w-full max-w-[470px] flex-col gap-3.5 rounded-md border border-line bg-panel p-[18px] shadow-[0_14px_30px_-18px_rgba(20,20,60,.35)]">
-            <div className="flex items-center justify-between"><span className="font-label text-[13px] font-semibold text-ink-2">logs · production</span><span className="font-term text-[10px] text-faint">last 24h ▾</span></div>
-            <div className="flex gap-2.5">
-              {[["ingest", "var(--c-accent)", "0,15 14,12 28,13 42,8 56,10 70,6 84,7 98,3 110,5"], ["errors", "#E5484D", "0,16 14,16 28,15 42,16 56,6 70,15 84,16 98,15 110,16"], ["latency", "#19A35B", "0,10 14,11 28,9 42,12 56,10 70,11 84,8 98,10 110,9"]].map(([n, col, pts]) => (
-                <div key={n} className="flex h-[58px] min-w-0 grow basis-0 flex-col justify-between rounded border border-line-soft p-2">
-                  <span className="font-term text-[9px] text-faint">{n}</span>
-                  <svg className="w-full" height="20" viewBox="0 0 110 20" preserveAspectRatio="none"><polyline points={pts} fill="none" stroke={col} strokeWidth="1.5" /></svg>
-                </div>
-              ))}
-            </div>
-            <svg width="432" height="150" viewBox="0 0 432 150" className="max-w-full">
-              {[30, 75, 120].map((y) => <line key={y} x1="0" y1={y} x2="432" y2={y} stroke="var(--c-line-soft)" />)}
-              <polyline className="t-draw" points="0,110 36,100 72,104 108,84 144,90 180,70 216,78 252,56 288,64 324,40 360,52 396,30 432,38" fill="none" stroke="var(--c-accent)" strokeWidth="2" />
-              <polyline points="0,130 36,126 72,128 108,118 144,122 180,112 216,116 252,104 288,110 324,98 360,104 396,92 432,96" fill="none" className="stroke-[#9DB2FF] dark:stroke-[#46588f]" strokeWidth="2" />
-              <rect x="250" y="0" width="22" height="150" fill="#E5484D" opacity="0.08" />
-            </svg>
-            <div className="flex flex-col border-t border-line-soft pt-2 font-term text-[10px] leading-5 text-soft">
-              <span>12:04:31 <span className="text-[#19a35b] dark:text-[#4fcf88]">INFO </span> api  200 /health</span>
-              <span>12:04:33 <span className="text-[#c77700] dark:text-[#f0a53a]">WARN </span> vpn  tunnel retry</span>
-              <span>12:04:35 <span className="text-[#19a35b] dark:text-[#4fcf88]">INFO </span> dns  resolved</span>
-              <span>12:04:36 <span className="text-[#e5484d] dark:text-[#ff7377]">ERROR</span> auth timeout</span>
-            </div>
-            <div className="flex gap-1.5">{["grafana", "elasticsearch", "azure"].map((t) => <span key={t} className="tag text-[10px]">{t}</span>)}</div>
-          </div>
-        </div>
-      )
-    case "radar":
-      return <img src={asset("work/radar.webp")} alt="" loading="lazy" width={932} height={658} className="block h-auto w-full bg-[#f1f0ee] dark:brightness-[.86]" />
-    case "redes":
-      return <img src={asset("work/redes.webp")} alt="" loading="lazy" width={1080} height={917} className="block h-auto w-full bg-[#f3f4ee] dark:brightness-[.86]" />
-    case "cicle":
-      return (
-        <div className="flex h-[360px] items-center justify-center bg-[#ececee] transition-colors duration-500 dark:bg-stage px-6">
-          <img src={asset("work/cicle.webp")} alt="" loading="lazy" width={1100} height={705} className="w-full max-w-[470px] rounded-[16px] dark:ring-1 dark:ring-edge dark:brightness-[.9] shadow-[0_20px_34px_-20px_rgba(0,0,0,.5)]" />
-        </div>
-      )
-    case "pangiz":
-      return (
-        <div className="flex h-[440px] items-start justify-center gap-5 overflow-hidden bg-[#d9dce2] transition-colors duration-500 dark:bg-stage px-6 pt-10">
-          {["work/pangiz-projecao.webp", "work/pangiz-cartoes.webp"].map((src, i) => (
-            <img key={src} src={asset(src)} alt="" loading="lazy" width={393} height={852}
-              className={cn("w-[46%] max-w-[210px] rounded-[22px] border-[4px] dark:brightness-[.9] border-[#17181b] dark:border-[#39425a] shadow-[0_24px_36px_-22px_rgba(20,25,40,.6)] transition-transform duration-500", i ? "mt-10 group-hover:-translate-y-3" : "group-hover:translate-y-2")} />
-          ))}
-        </div>
-      )
-    case "qiq":
-      // formato real da saída do qiq-wire; endereços de exemplo
-      return (
-        <div className="flex h-[400px] items-center justify-center bg-[#e4e6e1] transition-colors duration-500 dark:bg-stage px-6">
-          <div className="w-full max-w-[470px] overflow-hidden rounded-md bg-[#101214] dark:ring-1 dark:ring-edge shadow-[0_14px_30px_-18px_rgba(0,0,0,.6)]">
-            <div className="flex items-center gap-1.5 border-b border-[#22262b] px-3 py-2.5">
-              <span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" />
-              <span className="ml-2 font-term text-[10px] text-[#8b949e]">sudo python3 main.py --dns</span>
-            </div>
-            <div className="px-3.5 py-3 font-term text-[10.5px] leading-[17px] whitespace-pre text-[#c9ced4]">
-              {QIQ.map(([k, v], i) => v === undefined
-                ? <p key={i} className={cn("text-[#7ea0ff]", i > 0 && "mt-1.5")}>{k}</p>
-                : <p key={i}><span className="text-[#8b949e]">{k}</span> {v}</p>)}
-              <span className="t-caret text-[#7ea0ff]">▍</span>
-            </div>
-          </div>
-        </div>
-      )
-    case "experiments":
-      return (
-        <div className="group/exp relative h-[400px] overflow-hidden bg-[#e7e2d7] transition-colors duration-500 dark:bg-stage">
-          {[
-            { k: "no. 00", n: "rack y2k", g: "linear-gradient(135deg,#E5484D,#F59E6B)", cls: "left-[calc(50%-300px)] top-[96px] w-[170px] h-[228px] blur-[3px] group-hover/exp:translate-x-6" },
-            { k: "no. 01", n: "pirarara", g: "linear-gradient(135deg,#9C4A1A,#E8A04B 60%,#F3D9A4)", cls: "left-[calc(50%-95px)] top-[80px] w-[190px] h-[250px] group-hover/exp:-translate-y-2", main: true },
-            { k: "no. 02", n: "arraia", g: "linear-gradient(135deg,#2F5BD3,#8CC0F2 60%,#F0D98A)", cls: "left-[calc(50%+120px)] top-[96px] w-[180px] h-[232px] blur-[2.5px] group-hover/exp:-translate-x-6" },
-          ].map((e) => (
-            <div key={e.k} className={cn("absolute flex flex-col overflow-hidden rounded bg-[#faf8f3] dark:bg-panel shadow-[0_10px_24px_-14px_rgba(0,0,0,.45)] transition-transform duration-500", e.cls)}>
-              <div className="h-[120px]" style={{ backgroundImage: e.g }} />
-              <div className="flex flex-col gap-1 p-3"><span className="font-term text-[9px] text-faint">{e.k}</span><span className="font-label text-[13px] text-ink-2">{e.n}</span></div>
-            </div>
-          ))}
-        </div>
-      )
-    default:
-      return (
-        <div className="flex h-[360px] items-center justify-center bg-[#eceeee] transition-colors duration-500 dark:bg-stage px-6">
-          <div className="flex w-full max-w-[460px] flex-col gap-2.5 rounded-md border border-line bg-panel p-4 shadow-[0_14px_30px_-18px_rgba(0,40,30,.35)]">
-            <div className="flex items-center gap-2"><ShieldCheckIcon className="size-4 text-ink-2" /><span className="font-label text-[13px] font-semibold text-ink-2">policy · edge-fw</span></div>
-            <div className="font-term text-[10.5px] text-soft">
-              <div className="flex border-b border-line-soft leading-[26px] text-faint"><span className="w-7">#</span><span className="w-[27%]">src</span><span className="w-[27%]">dst</span><span className="w-[17%]">port</span><span>action</span></div>
-              {[["1", "lan", "dmz", "443", "allow"], ["2", "vpn-users", "srv-logs", "5601", "allow"], ["3", "any", "lan", "*", "deny"]].map((r) => (
-                <div key={r[0]} className="flex items-center border-b border-line-soft leading-[30px] last:border-0">
-                  <span className="w-7">{r[0]}</span><span className="w-[27%]">{r[1]}</span><span className="w-[27%]">{r[2]}</span><span className="w-[17%]">{r[3]}</span>
-                  <span className={cn("rounded-[3px] px-[7px] leading-[18px]", r[4] === "allow" ? "bg-[#e3f6ea] text-[#137a43] dark:bg-[#123420] dark:text-[#74dc9c]" : "bg-[#fde8e8] text-[#b42318] dark:bg-[#3f1a1c] dark:text-[#ff9d97]")}>{r[4]}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 flex items-center gap-2.5 font-term text-[10px] text-ink-2">
-              <span>sede</span><span className="t-tunnel h-0 grow border-t-[1.5px] border-dashed border-accent" />
-              <span className="rounded-[3px] border border-accent px-1.5 text-[9px] text-accent">ipsec</span>
-              <span className="t-tunnel h-0 grow border-t-[1.5px] border-dashed border-accent" /><span>escola</span>
-            </div>
-          </div>
-        </div>
-      )
-  }
-}
-
-function Card({ card }: { card: WorkCard }) {
-  return (
-    <motion.article
-      className="group flex flex-col gap-3.5"
-      initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-10% 0px" }}
-      transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
-      onClick={() => logEvent("work", `opened ${card.id}`, "INFO")}
-    >
-      <div className="overflow-hidden rounded-[2px] border border-edge transition-shadow duration-300 group-hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,.35)]">
-        <div className="origin-center transition-transform duration-500 group-hover:scale-[1.02] max-sm:[zoom:0.66] [&>div]:mx-auto">
-          <Shot id={card.id} />
-        </div>
-      </div>
-      <div className="flex items-center justify-between">
-        <h3 className="font-narrow text-[22px] leading-[26px] text-ink-2">
-          {card.href
-            ? <a href={card.href} target="_blank" rel="noreferrer" className="seta-gatilho inline-block rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-accent"><Seta>{card.title}</Seta></a>
-            : card.title}{card.id === "experiments" && <span className="text-accent">!!!</span>}
-        </h3>
-        <span className="tag">{card.tag}</span>
-      </div>
-      <p className="max-w-[470px] font-label text-[14px] leading-[22px] text-soft">{card.desc}</p>
-    </motion.article>
-  )
-}
-
-function WorkGrid() {
-  const cards = COPY[useLang()].cards
-  const by = (id: string) => cards.find((c) => c.id === id)!
-  const cols = [["radar", "cicle", "experiments"], ["qiq", "pangiz", "firewall"], ["redes", "observability"]]
-  return (
-    <section id="work" className="mt-20 scroll-mt-8 grid md:mt-28 gap-11 px-5 md:px-[128px] lg:grid-cols-3 lg:gap-6">
-      {cols.map((col, i) => (
-        <div key={i} className="flex flex-col gap-11">{col.map((id) => <Card key={id} card={by(id)} />)}</div>
-      ))}
-    </section>
-  )
-}
-
 /* ───────── painéis do dock: chat e victor.log ───────── */
 function Panel({ title, onClose, closeLabel, children }: { title: string; onClose: () => void; closeLabel: string; children: ReactNode }) {
   return (
@@ -401,7 +248,7 @@ function LogPanel({ onClose }: { onClose: () => void }) {
   )
 }
 
-function Dock({ mode, onMode, onChat }: { mode: ThemeMode; onMode: (m: ThemeMode) => void; onChat: () => void }) {
+function Dock({ mode, onMode, onChat, onHome }: { onHome: () => void; mode: ThemeMode; onMode: (m: ThemeMode) => void; onChat: () => void }) {
   const lang = useLang()
   const d = COPY[lang].dock
   const t = COPY[lang].theme
@@ -412,8 +259,8 @@ function Dock({ mode, onMode, onChat }: { mode: ThemeMode; onMode: (m: ThemeMode
     { value: "auto", label: t.auto, icon: <CircleHalfIcon /> },
   ]
   return (
-    <nav aria-label="dock" className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-[12px] bg-panel px-2 py-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,.35),0_0_0_1px_var(--c-ring)]">
-      <button type="button" className={btn} aria-label={d.home} title={d.home} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><HouseIcon className="size-5" /></button>
+    <nav aria-label="dock" className="fixed bottom-5 left-1/2 z-40 ml-[calc(var(--barra,0px)/-2)] flex -translate-x-1/2 items-center gap-1 rounded-[12px] bg-panel px-2 py-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,.35),0_0_0_1px_var(--c-ring)]">
+      <button type="button" className={btn} aria-label={d.home} title={d.home} onClick={onHome}><HouseIcon className="size-5" /></button>
       <span className="mx-1 h-[18px] w-px bg-line" />
       {/* só o tema usa o fold toolbar (21st.dev) */}
       <FoldToolbar
@@ -471,26 +318,25 @@ export default function TownPage() {
   const [panel, setPanel] = useState<null | "chat" | "log">(null)
   const { mode, setMode, night } = useTheme()
   useEffect(() => installGlobalSfx(), [])
+  const { aberta, abrir, fechar } = useFolhaTrabalhos()
   const closeReceipt = useCallback(() => setReceipt(null), [])
 
   return (
     <div className="min-h-dvh overflow-x-hidden bg-paper">
-      <div className="relative">
+      <div className="relative" inert={aberta}>
         <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
           {HERO_SKY.map((c, i) => <Cloud key={i} size={c.size} i={i} className="pointer-events-auto" style={{ left: c.left, top: c.top }} />)}
         </div>
         <TopBar onLogs={() => setPanel("log")} />
         <Hero away={receipt !== null} onReceipt={(el) => { setReceipt(el); sfx.whoosh(); logEvent("hero", "borrow card opened", "INFO") }} />
-        <Profile />
-        <WorkGrid />
+        <Profile onTrabalhos={abrir} />
       </div>
-      <Town
-        night={night}
-        onNoc={() => setPanel("log")}
-      />
+      <div inert={aberta}><Town night={night} onNoc={() => setPanel("log")} /></div>
+      <AnimatePresence>{aberta && <Trabalhos key="trabalhos" onFechar={fechar} />}</AnimatePresence>
       <Dock
         mode={mode}
         onMode={(m) => { setMode(m); sfx.click(); logEvent("town", `theme ${m}`, "INFO") }}
+        onHome={() => { fechar(); window.scrollTo({ top: 0, behavior: "smooth" }) }}
         onChat={() => setPanel(panel === "chat" ? null : "chat")}
       />
       <BottomBlur />
