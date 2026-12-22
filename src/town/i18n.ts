@@ -45,6 +45,7 @@ type Copy = {
   receipt: { title: string; hint: string; close: string; footer: string }
   card: { author: string; title: string; titleLabel: string; date: string; name: string; signHere: string; total: string; back: string; undo: string; done: string; close: string; hint: string; hintSigned: string }
   theme: { label: string; day: string; night: string; auto: string }
+  indice: { titulo: string; fechar: string }
   cards: WorkCard[]
   town: { towers: string; noc: string; tower: string; birds: string }
   dock: { home: string; night: string; day: string; email: string; log: string; chat: string }
@@ -79,6 +80,7 @@ export const COPY: Record<Lang, Copy> = {
       hintSigned: "Your line is on the card. Drag it sideways to turn it over.",
     },
     theme: { label: "theme", day: "day", night: "night", auto: "auto" },
+    indice: { titulo: "index", fechar: "close" },
     cards: [
       { id: "radar", title: "radar enchant", tag: "team project", desc: "A live 3D globe of the traffic hitting our server: HTTP requests in blue, SSH break-in attempts in red. Apache and SSH logs go through Loki, and no IP is ever published.", href: "https://radarenchant.infinitymais.com.br" },
       { id: "qiq", title: "qiq-wire", tag: "build", desc: "A packet sniffer written from scratch in Python. Raw sockets and hand-made parsers for Ethernet, IPv4, TCP, UDP and DNS, to see how each layer really works.", href: "https://github.com/vhbrilhante/QIQ-WIRE" },
@@ -131,6 +133,7 @@ export const COPY: Record<Lang, Copy> = {
       hintSigned: "Sua linha está na ficha. Arraste para o lado para virar.",
     },
     theme: { label: "tema", day: "dia", night: "noite", auto: "auto" },
+    indice: { titulo: "índice", fechar: "fechar" },
     cards: [
       { id: "radar", title: "radar enchant", tag: "projeto em equipe", desc: "Um globo 3D com o tráfego chegando ao nosso servidor ao vivo: acessos HTTP em azul, tentativas de invasão por SSH em vermelho. Os logs do Apache e do SSH passam pelo Loki, e nenhum IP é publicado.", href: "https://radarenchant.infinitymais.com.br" },
       { id: "qiq", title: "qiq-wire", tag: "projeto pessoal", desc: "Um sniffer de pacotes feito do zero em Python. Raw sockets e parsers escritos à mão para Ethernet, IPv4, TCP, UDP e DNS, pra ver como cada camada funciona de verdade.", href: "https://github.com/vhbrilhante/QIQ-WIRE" },

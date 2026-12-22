@@ -7,7 +7,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import {
-  ArrowDownIcon, ArrowLeftIcon, ArrowUUpLeftIcon, CertificateIcon, FileTextIcon, FilesIcon, GithubLogoIcon, GraduationCapIcon, InstagramLogoIcon, LinkedinLogoIcon,
+  ArrowUpIcon, ArrowLeftIcon, ArrowUUpLeftIcon, CertificateIcon, FileTextIcon, FilesIcon, GithubLogoIcon, GraduationCapIcon, InstagramLogoIcon, LinkedinLogoIcon,
   ListIcon, NetworkIcon, ReadCvLogoIcon, SquaresFourIcon, StarIcon, type Icon,
 } from "@phosphor-icons/react"
 import { asset, EMAIL, GITHUB, INSTAGRAM, LINKEDIN } from "@/content"
@@ -99,7 +99,7 @@ const VITRINE: { id: string; el: ReactNode }[] = [
 ]
 
 /** Telas dos projetos passando sozinhas; cada uma sobe por cima da anterior. */
-function Vitrine({ ativa, rotulo }: { ativa: boolean; rotulo: string }) {
+function Vitrine({ ativa, rotulo, onAbrir }: { ativa: boolean; rotulo: string; onAbrir: () => void }) {
   const [i, setI] = useState(0)
   const [pausa, setPausa] = useState(false)
   const parado = useReducedMotion()
@@ -111,7 +111,7 @@ function Vitrine({ ativa, rotulo }: { ativa: boolean; rotulo: string }) {
   return (
     <button
       type="button" aria-label={rotulo}
-      onClick={() => { document.getElementById("work")?.scrollIntoView({ behavior: parado ? "auto" : "smooth" }); logEvent("profile", "went to work", "INFO") }}
+      onClick={onAbrir}
       onPointerEnter={() => setPausa(true)} onPointerLeave={() => setPausa(false)} onFocus={() => setPausa(true)} onBlur={() => setPausa(false)}
       className={cn("seta-gatilho group/vitrine relative block aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-[10px] bg-stage ring-1 ring-line dark:brightness-[.88]", foco)}
     >
@@ -124,7 +124,7 @@ function Vitrine({ ativa, rotulo }: { ativa: boolean; rotulo: string }) {
           {VITRINE[i].el}
         </motion.span>
       </AnimatePresence>
-      <span className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/45 px-4 py-2 font-label text-[14px] leading-5 font-semibold text-white backdrop-blur-[6px] transition-transform duration-200 group-hover/vitrine:scale-105 group-active/vitrine:scale-95"><Seta de={ArrowDownIcon} para={ArrowDownIcon}>{rotulo}</Seta></span>
+      <span className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/45 px-4 py-2 font-label text-[14px] leading-5 font-semibold text-white backdrop-blur-[6px] transition-transform duration-200 group-hover/vitrine:scale-105 group-active/vitrine:scale-95"><Seta de={ArrowUpIcon} para={ArrowUpIcon}>{rotulo}</Seta></span>
     </button>
   )
 }
@@ -174,7 +174,7 @@ function Frase({ partes, abrir }: { partes: Trecho[]; abrir: (v: Vista) => void 
 
 const ICONES_EXP = [NetworkIcon, GraduationCapIcon, CertificateIcon]
 
-function Perfil({ ativa, abrir }: { ativa: boolean; abrir: (v: Vista) => void }) {
+function Perfil({ ativa, abrir, onTrabalhos }: { ativa: boolean; abrir: (v: Vista) => void; onTrabalhos: () => void }) {
   const t = PERFIL[useLang()]
   return (
     <div className="grid gap-x-20 gap-y-12 lg:grid-cols-2">
@@ -190,7 +190,7 @@ function Perfil({ ativa, abrir }: { ativa: boolean; abrir: (v: Vista) => void })
         </div>
       </div>
       <div className="space-y-12">
-        <div><Vitrine ativa={ativa} rotulo={t.verTrabalhos} /><Contribuicoes /></div>
+        <div><Vitrine ativa={ativa} rotulo={t.verTrabalhos} onAbrir={onTrabalhos} /><Contribuicoes /></div>
         <div>
           <Titulo>{t.contato.titulo}</Titulo>
           <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4">
@@ -272,12 +272,12 @@ function Stack() {
 }
 
 /* ───────── seção ───────── */
-export function Profile() {
+export function Profile({ onTrabalhos }: { onTrabalhos: () => void }) {
   const t = PERFIL[useLang()]
   const [vista, setVista] = useState<Vista>("perfil")
   const abrir = (v: Vista) => { setVista(v); logEvent("profile", `${v === "perfil" ? "profile" : v} opened`, "INFO") }
   const vistas: { v: Vista; el: ReactNode }[] = [
-    { v: "perfil", el: <Perfil ativa={vista === "perfil"} abrir={abrir} /> }, { v: "skills", el: <Skills /> }, { v: "stack", el: <Stack /> },
+    { v: "perfil", el: <Perfil ativa={vista === "perfil"} abrir={abrir} onTrabalhos={onTrabalhos} /> }, { v: "skills", el: <Skills /> }, { v: "stack", el: <Stack /> },
   ]
   const aba = (v: "skills" | "stack", I: Icon) => (
     <Dica texto={t[v]}>
