@@ -54,7 +54,8 @@ export function Bandeira({ nome }: { nome: string }) {
 
   return (
     <span ref={ref} role="img" aria-label={nome} title={nome} className="relative mx-[0.08em] inline-block size-[0.74em] align-[-0.03em] [perspective:3.2em]">
-      <motion.span className="absolute inset-0 block" style={{ rotateX, rotateY }}>
+      {/* inclinado, o svg respondia ao mouse longe daqui e tapava a foto: só o span de fora recebe o ponteiro */}
+      <motion.span className="pointer-events-none absolute inset-0 block" style={{ rotateX, rotateY }}>
         <svg viewBox="0 0 100 100" className={camada} aria-hidden="true"><rect width="100" height="100" rx="9" fill="#05a54b" /></svg>
         <motion.svg viewBox="0 0 100 100" className={camada} style={{ x: losangoX, y: losangoY }} aria-hidden="true">
           <path d="M50 11 106 50 50 89-6 50Z" fill="#ffb937" stroke="#ffb937" strokeWidth="5" strokeLinejoin="round" />

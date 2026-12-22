@@ -2,8 +2,9 @@
  * Ficha de empréstimo de biblioteca (o "papel de assinaturas" do envelope).
  * O envelope do hero cresce até o meio da tela e a ficha sai dele; ao fechar,
  * a ficha volta para dentro, a aba fecha e o envelope volta para o texto.
- * A ficha gira em 3D quando arrastada para o lado e tem uma linha para o
- * visitante assinar com o mouse ou o dedo. A assinatura fica salva
+ * No computador a ficha gira em 3D quando arrastada para o lado. Tem uma linha
+ * para o visitante assinar com o mouse ou o dedo; no toque ela fica parada e só
+ * recebe a escrita, para o dedo não girar a ficha sem querer. A assinatura fica salva
  * neste navegador (localStorage); para todo mundo ver as assinaturas de
  * todo mundo seria preciso um backend.
  */
@@ -28,6 +29,8 @@ function loadSigs(): Sig[] {
 function saveSigs(s: Sig[]) {
   try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* sem storage */ }
 }
+/** Tela de toque: a ficha só aceita escrita. */
+const soEscrita = () => window.matchMedia("(pointer: coarse)").matches
 const stamp = () => new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit" }).toLowerCase()
 
 /** Traços -> path SVG suave (pontos médios com curvas quadráticas). */
@@ -56,6 +59,7 @@ function Ink({ d }: { d: string }) {
 function SignPad({ strokes, setStrokes }: { strokes: [number, number][][]; setStrokes: (s: [number, number][][]) => void }) {
   const ref = useRef<SVGSVGElement>(null)
   const drawing = useRef(false)
+  const [toque] = useState(soEscrita)
   const pt = (e: RPointerEvent): [number, number] => {
     const r = ref.current!.getBoundingClientRect()
     return [+((e.clientX - r.left) / r.width * SW).toFixed(1), +((e.clientY - r.top) / r.height * SH).toFixed(1)]
@@ -80,7 +84,8 @@ function SignPad({ strokes, setStrokes }: { strokes: [number, number][][]; setSt
       onPointerUp={() => { drawing.current = false }}
       onPointerCancel={() => { drawing.current = false }}
     >
-      <rect width={SW} height={SH} fill="transparent" />
+      {/* no toque a área passa um pouco da linha, porque o dedo é maior que ela */}
+      <rect y={toque ? -SH : 0} width={SW} height={toque ? SH * 3 : SH} fill="transparent" />
       <path d={toPath(strokes)} fill="none" stroke="#1f2a5c" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
@@ -152,6 +157,7 @@ export function BorrowCardModal({ origin, kicker, onClosed }: { origin: HTMLElem
   const [fit, setFit] = useState(1)
   const [closing, setClosing] = useState(false)
   const parado = useReducedMotion()
+  const [toque] = useState(soEscrita)
   const box = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
   const drag = useRef<{ x: number; r: number } | null>(null)
@@ -269,10 +275,10 @@ export function BorrowCardModal({ origin, kicker, onClosed }: { origin: HTMLElem
             <Envelope kicker={kicker} flap={flap}>
               <motion.div className="absolute left-[40px] w-[300px] [perspective:1400px]" style={{ top: -ENV_TOP, height: CARD_H, y: cardY, rotate: -1.2 }}>
                 <motion.div
-                  className="size-full cursor-grab touch-none select-none active:cursor-grabbing"
+                  className={cn("size-full touch-none select-none", !toque && "cursor-grab active:cursor-grabbing")}
                   style={{ rotateY: rot, transformStyle: "preserve-3d" }}
                   onPointerDown={(e) => {
-                    if (saindo.current) return
+                    if (saindo.current || toque) return
                     drag.current = { x: e.clientX, r: rot.get() }
                     e.currentTarget.setPointerCapture(e.pointerId)
                   }}
@@ -310,7 +316,7 @@ export function BorrowCardModal({ origin, kicker, onClosed }: { origin: HTMLElem
           <CheckIcon className="size-4" />
         </button>
       </div>
-      <p className={cn("relative mt-2 px-6 text-center font-label text-[12px] text-muted", ui)} onClick={(e) => e.stopPropagation()}>{signed ? c.hintSigned : c.hint}</p>
+      <p className={cn("relative mt-2 px-6 text-center font-label text-[12px] text-muted", ui)} onClick={(e) => e.stopPropagation()}>{toque ? (signed ? c.hintSignedToque : c.hintToque) : signed ? c.hintSigned : c.hint}</p>
     </div>
   )
 }
