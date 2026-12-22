@@ -41,3 +41,178 @@
     @apply bg-paper text-ink font-sans antialiased transition-colors duration-300;
   }
 }
+
+/* ───────────── home "old net" (base kree8) ───────────── */
+@theme {
+  --font-label: "Poppins", ui-sans-serif, system-ui, sans-serif; /* era Silkscreen */
+  --font-head: "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-term: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-chunky: "Rubik", ui-sans-serif, system-ui, sans-serif; /* Phudu só tem maiúsculas: trocada */
+  --color-ink-2: #1b232b;
+  --color-body: #3a4752;
+  --color-sub: #5b6670;
+  --color-ghost: #a3acb4;
+  --color-card: #f7f7f7;
+  --color-desk: #ececec;
+  --color-lime: #c6f36b;
+  --color-leaf: #3f8f1f;
+}
+
+.oldnet {
+  font-family: var(--font-body);
+  background: var(--color-desk);
+  color: var(--color-ink-2);
+  color-scheme: light;
+}
+
+/* brilho dividido no meio, do jeito dos botões dos anos 2000 */
+.glossy {
+  background-image: linear-gradient(180deg, #fff 0%, #fbfbfc 50%, #eff0f2 51%, #f8f8f9 100%);
+  border: 1px solid #fff;
+  box-shadow: 0 1px 2px rgba(27, 35, 43, 0.12), 0 10px 20px rgba(27, 35, 43, 0.08);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, background 180ms ease;
+  cursor: pointer;
+  user-select: none;
+}
+.glossy:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 3px rgba(27, 35, 43, 0.12), 0 16px 26px rgba(27, 35, 43, 0.13);
+}
+.glossy:active {
+  transform: translateY(1px);
+  background-image: linear-gradient(180deg, #eceef1 0%, #f1f2f4 100%);
+  box-shadow: inset 0 2px 5px rgba(27, 35, 43, 0.16), 0 0 0 rgba(0, 0, 0, 0);
+}
+.glossy:focus-visible { outline: 2px solid #0f43ff; outline-offset: 3px; }
+
+.pill-gloss {
+  background-image: linear-gradient(180deg, #fff 0%, #fafafb 50%, #f0f1f3 51%, #f8f8f9 100%);
+  border: 1px solid #fff;
+  box-shadow: 0 1px 2px rgba(27, 35, 43, 0.1), 0 10px 18px rgba(27, 35, 43, 0.08);
+}
+
+.lime-gloss {
+  background-image: linear-gradient(180deg, #e3ffa8 0%, #c6f36b 50%, #a9e043 51%, #c9f57a 100%);
+  border: 1px solid #9ccb3a;
+  color: #2f5200;
+}
+
+/* pétalas giram em volta do próprio centro */
+.vh-petals {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: rotate 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* marca-texto que se desenha */
+.marker {
+  color: var(--color-leaf);
+  background-image: linear-gradient(var(--color-lime), var(--color-lime));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 0% 0.36em;
+  transition: background-size 900ms cubic-bezier(0.65, 0, 0.35, 1) 200ms;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.marker-on { background-size: 100% 0.36em; }
+
+/* wordmark: o gradiente acende por cima da cor sólida */
+.wordmark-fx {
+  background-image: linear-gradient(90deg, #0f43ff 0%, #18c3e6 55%, #8fe04a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* cursor do terminal */
+@keyframes caret { 50% { opacity: 0; } }
+.caret { animation: caret 1s steps(1) infinite; }
+
+@keyframes live-ping {
+  0% { box-shadow: 0 0 0 0 rgba(47, 174, 47, 0.55); }
+  100% { box-shadow: 0 0 0 7px rgba(47, 174, 47, 0); }
+}
+.live-dot { animation: live-ping 1.4s ease-out infinite; }
+
+/* selos 88x31 */
+.badge-88 {
+  width: 88px; height: 31px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: var(--font-label); font-size: 8px; font-weight: 600; line-height: 10px; letter-spacing: 0.06em;
+  border: 1px solid; image-rendering: pixelated;
+  transition: transform 120ms steps(2);
+}
+.badge-88:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 #1b232b; }
+.badge-paper { background: linear-gradient(#fff, #e9ebee); border-color: #9aa3ab; color: #3a4752; }
+.badge-term { background: #11161a; border-color: #000; color: #9bf36b; }
+.badge-orange { background: linear-gradient(#ffa34d, #f07a16); border-color: #b4540a; color: #fff; }
+.badge-blue { background: linear-gradient(#5a84ff, #0f43ff); border-color: #0a2fb3; color: #fff; }
+.badge-lime { background: linear-gradient(#e3ffa8, #b7e85a); border-color: #7fae2a; color: #2f5200; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marker { transition: none; background-size: 100% 0.36em; }
+  .caret, .live-dot { animation: none; }
+  .vh-petals { transition: none; }
+}
+
+/* ───────────── home "town" (base isablyns) ───────────── */
+@theme {
+  --font-narrow: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
+}
+.tag {
+  font-family: var(--font-label); font-size: 11px; line-height: 14px; color: var(--color-ink-2);
+  border: 1px solid #bdbdbd; border-radius: 3px; padding: 3px 9px; white-space: nowrap;
+}
+/* cores do cenário: o modo noite só troca as variáveis */
+.town-day {
+  --t-ink: #1d2433; --t-fill: #f7f7f7; --t-soft: #c4c9d2; --t-blue: #0f43ff;
+  --t-lit: #f7f7f7; --t-walk: #efefef; --t-cloud: #b9b9b9;
+}
+.town-night {
+  --t-ink: #dfe5f0; --t-fill: #0e121b; --t-soft: #39425a; --t-blue: #7d97ff;
+  --t-lit: #ffd978; --t-walk: #131826; --t-cloud: #5b6584;
+}
+.town-day .t-night-only { opacity: 0; }
+.t-night-only { transition: opacity .7s ease; }
+.town-night .t-window { fill: var(--t-lit); transition: fill .7s ease; }
+.t-window { transition: fill .7s ease; }
+.t-glow { opacity: .25; filter: blur(8px); }
+.town-day .t-glow { opacity: 0; }
+.t-star { animation: t-twinkle 3.2s ease-in-out infinite; }
+@keyframes t-twinkle { 50% { opacity: .25 } }
+
+.t-hit { cursor: pointer; }
+.t-hit:hover { filter: drop-shadow(0 0 0.5px var(--t-blue)); }
+.t-led { fill: #b9ffcf; animation: t-blink 1.6s steps(2, jump-none) infinite; }
+@keyframes t-blink { 50% { fill: transparent } }
+.t-beacon { animation: t-blink 2s steps(2, jump-none) infinite; }
+.t-signal > g { animation: t-pulse 2.4s ease-out infinite; transform-box: fill-box; }
+.t-tower:hover .t-signal > g { animation-duration: .9s; }
+@keyframes t-pulse { 0% { opacity: 0 } 30% { opacity: 1 } 100% { opacity: 0 } }
+
+/* pássaros: no hover voam para cima e para a direita, depois voltam */
+.t-flock { cursor: pointer; }
+.t-flyer { transition: transform 1.4s cubic-bezier(.3,.6,.4,1), opacity 1.4s ease; transform-box: fill-box; }
+.t-flown .t-flyer { transform: translate(260px, -300px); opacity: 0; }
+.t-wing { transform-box: fill-box; transform-origin: 50% 100%; }
+.t-flown .t-wing { animation: t-flap .14s linear infinite alternate; }
+@keyframes t-flap { to { transform: scaleY(-1) } }
+
+/* nuvens flutuam devagar de um lado ao outro */
+.t-cloud { animation: t-drift linear infinite alternate; }
+@keyframes t-drift { from { transform: translateX(-60px) } to { transform: translateX(60px) } }
+.t-bob { animation: t-bob 7s ease-in-out infinite; }
+@keyframes t-bob { 50% { transform: translate(14px, -4px) } }
+
+.t-caret { animation: t-blink 1s steps(2, jump-none) infinite; }
+.t-detect { animation: t-scan 2.8s ease-in-out infinite; }
+@keyframes t-scan { 0%, 100% { opacity: 1 } 45% { opacity: .55 } }
+.t-tunnel { background: none; animation: t-dash 1s linear infinite; }
+@keyframes t-dash { to { border-color: var(--color-brand) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-cloud, .t-bob, .t-star, .t-led, .t-beacon, .t-signal > g, .t-detect, .t-packets { animation: none !important; display: initial; }
+  .t-packets { display: none; }
+}
