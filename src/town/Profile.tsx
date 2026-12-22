@@ -139,7 +139,7 @@ function Contribuicoes() {
   const data = (d: string) => new Date(d + "T00:00Z").toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", { timeZone: "UTC", month: "short", day: "numeric" })
   const linha = "flex justify-between font-label text-[13px] leading-5 font-medium text-faint"
   return (
-    <a href={GITHUB} target="_blank" rel="noreferrer" aria-label={`github: ${t.semanas}, ${t.contribuicoes(soma)}`} className={cn("mt-7 block rounded-[6px]", foco)}>
+    <a href={GITHUB} target="_blank" rel="noreferrer" aria-label={`github: ${t.semanas}, ${t.contribuicoes(soma)}`} className={cn("mt-5 block rounded-[6px] lg:mt-7", foco)}>
       <span className="flex gap-[3px] sm:gap-1" aria-hidden="true">
         {semanas.map((w) => (
           <span key={w.inicio} className="group/barra relative grow">
@@ -158,7 +158,7 @@ function Contribuicoes() {
 const LINKS = { seduc: "https://rondonia.ro.gov.br/seduc/", afya: "https://www.saolucas.edu.br", email: `mailto:${EMAIL}`, instagram: INSTAGRAM }
 
 function Frase({ partes, abrir }: { partes: Trecho[]; abrir: (v: Vista) => void }) {
-  const cls = cn("cursor-pointer rounded-[2px] font-semibold text-ink-2 underline decoration-edge decoration-dotted underline-offset-[5px] transition-colors hover:decoration-ink-2", foco)
+  const cls = cn("cursor-pointer whitespace-nowrap rounded-[2px] font-semibold text-ink-2 underline decoration-edge decoration-dotted underline-offset-[5px] transition-colors hover:decoration-ink-2", foco)
   return (
     <p>
       {partes.map((p, i) => {
@@ -178,21 +178,22 @@ function Perfil({ ativa, abrir, onTrabalhos }: { ativa: boolean; abrir: (v: Vist
   const lang = useLang()
   const t = PERFIL[lang]
   return (
-    <div className="grid gap-x-20 gap-y-12 lg:grid-cols-2">
-      <div className="space-y-12">
-        <div className="space-y-3.5 font-label text-[15px] leading-[26px] font-medium text-soft">
+    // no celular as colunas se desfazem e a ordem é a do ch.sh: telas, bio, experiência, contato
+    <div className="flex flex-col gap-y-9 lg:grid lg:grid-cols-2 lg:gap-x-20">
+      <div className="contents lg:block lg:space-y-12">
+        <div className="space-y-3 font-label text-[15px] leading-6 font-medium text-soft max-lg:order-2 max-lg:-mt-2 lg:space-y-3.5 lg:leading-[26px]">
           {t.bio.map((partes, i) => <Frase key={i} partes={partes} abrir={abrir} />)}
         </div>
-        <div>
+        <div className="max-lg:order-3">
           <Titulo>{t.experiencia.titulo}</Titulo>
           <div className="mt-5 space-y-4">
             {t.experiencia.itens.map((e, i) => <Linha key={e.nome} icone={ICONES_EXP[i]} nome={e.nome} sub={e.sub} fim={e.quando} />)}
           </div>
         </div>
       </div>
-      <div className="space-y-12">
-        <div><Vitrine ativa={ativa} rotulo={t.verTrabalhos} onAbrir={onTrabalhos} /><Contribuicoes /></div>
-        <div>
+      <div className="contents lg:block lg:space-y-12">
+        <div className="max-lg:order-1"><Vitrine ativa={ativa} rotulo={t.verTrabalhos} onAbrir={onTrabalhos} /><Contribuicoes /></div>
+        <div className="max-lg:order-4">
           <Titulo>{t.contato.titulo}</Titulo>
           <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4">
             <Linha icone={GithubLogoIcon} nome="github" sub="vhbrilhante" href={GITHUB} />
@@ -288,7 +289,7 @@ export function Profile({ onTrabalhos }: { onTrabalhos: () => void }) {
     </Dica>
   )
   return (
-    <section id="profile" className="mx-auto mt-24 max-w-[1000px] px-5 md:mt-[190px]">
+    <section id="profile" className="mx-auto mt-16 max-w-[1000px] px-5 md:mt-[190px]">
       <header className="grid items-end gap-x-20 gap-y-3 lg:grid-cols-2">
         <button type="button" onClick={() => abrir("perfil")} disabled={vista === "perfil"} className={cn("seta-gatilho justify-self-start rounded-[4px] text-left font-label text-[15px] leading-6 enabled:cursor-pointer", foco)}>
           <span className="block font-semibold text-ink-2">victor brilhante</span>
@@ -299,7 +300,7 @@ export function Profile({ onTrabalhos }: { onTrabalhos: () => void }) {
           <Relogio rotulo={t.hora} />
         </div>
       </header>
-      <div className="mt-9 grid">
+      <div className="mt-5 grid lg:mt-9">
         {vistas.map(({ v, el }) => (
           <div key={v} inert={vista !== v} className={cn("col-start-1 row-start-1 min-w-0 transition-[opacity,filter,visibility] duration-300 motion-reduce:transition-none", vista === v ? "opacity-100 delay-100" : "invisible opacity-0 blur-[3px] max-lg:hidden")}>{el}</div>
         ))}

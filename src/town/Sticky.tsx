@@ -14,7 +14,7 @@ export function Sticky({ lang }: { lang: "en" | "pt" }) {
     { d: a.text, fill: "#ffffff", atop: true },
   ], [a])
   return (
-    <span className="relative mx-[0.2em] inline-block h-[0.95em] w-[1.9em] align-middle">
+    <span className="relative mx-[0.12em] inline-block h-[0.95em] w-[1.5em] align-middle lg:mx-[0.2em] lg:w-[1.9em]">
       {/* marca que aparece quando o sticker sai */}
       <VhLogo className="absolute left-1/2 top-1/2 w-[0.75em] -translate-x-1/2 -translate-y-1/2 text-hollow" />
       {/* sticker de vinil (21st.dev): puxa pela borda para descolar; volta sozinho */}
