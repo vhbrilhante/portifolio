@@ -35,7 +35,7 @@ type Copy = {
   hero: {
     /** a foto entra entre as duas partes; o envelope vem no fim da linha */
     l1: [string, string]
-    l2: string
+    l2: [string, string]; pais: string
     /** o sticker vem no fim da linha */
     l3: string
     /** a segunda parte fica em cinza */
@@ -68,8 +68,9 @@ export const COPY: Record<Lang, Copy> = {
     sound: (on) => `sound [${on ? "on" : "off"}]`,
     hero: {
       l1: ["Hey,", "I’m Victor Brilhante."],
-      l2: "Halfway through CS, I’m a Porto Velho-based",
-      l3: "infra nerd and network intern",
+      l2: ["Halfway through CS, based", "in"],
+      pais: "Brazil",
+      l3: "I’m an infra nerd and network intern",
       l4: ["watching systems that", "can’t afford to go\u00a0down."],
       envelopeKicker: "from the portfolio of",
     },
@@ -124,8 +125,9 @@ export const COPY: Record<Lang, Copy> = {
     sound: (on) => `som [${on ? "on" : "off"}]`,
     hero: {
       l1: ["Oi,", "sou Victor Brilhante."],
-      l2: "Na metade de CC, sou infra nerd de Porto Velho",
-      l3: "e estagiário de redes",
+      l2: ["Na metade de CC, direto", "do"],
+      pais: "Brasil",
+      l3: "sou infra nerd e estagiário de redes",
       l4: ["de olho em sistemas que", "não podem\u00a0cair."],
       envelopeKicker: "do portfólio de",
     },
