@@ -43,7 +43,7 @@ type Copy = {
     envelopeKicker: string
   }
   receipt: { title: string; hint: string; close: string; footer: string }
-  card: { author: string; title: string; titleLabel: string; date: string; name: string; signHere: string; total: string; back: string; undo: string; done: string; close: string; hint: string; hintSigned: string }
+  card: { author: string; title: string; titleLabel: string; date: string; name: string; signHere: string; total: string; back: string; undo: string; done: string; close: string; hint: string; hintSigned: string; hintToque: string; hintSignedToque: string }
   theme: { label: string; day: string; night: string; auto: string }
   indice: { titulo: string; fechar: string }
   cards: WorkCard[]
@@ -84,6 +84,8 @@ export const COPY: Record<Lang, Copy> = {
       undo: "undo", done: "sign the card", close: "close",
       hint: "Sign the empty line, then press the check. Drag the card sideways to turn it over.",
       hintSigned: "Your line is on the card. Drag it sideways to turn it over.",
+      hintToque: "Sign the empty line with your finger, then press the check.",
+      hintSignedToque: "Your line is on the card. Thanks for signing!",
     },
     theme: { label: "theme", day: "day", night: "night", auto: "auto" },
     indice: { titulo: "index", fechar: "close" },
@@ -141,6 +143,8 @@ export const COPY: Record<Lang, Copy> = {
       undo: "desfazer", done: "assinar a ficha", close: "fechar",
       hint: "Assine a linha vazia e aperte o check. Arraste a ficha para o lado para virar.",
       hintSigned: "Sua linha está na ficha. Arraste para o lado para virar.",
+      hintToque: "Assine a linha vazia com o dedo e aperte o check.",
+      hintSignedToque: "Sua linha está na ficha. Valeu por assinar!",
     },
     theme: { label: "tema", day: "dia", night: "noite", auto: "auto" },
     indice: { titulo: "índice", fechar: "fechar" },
