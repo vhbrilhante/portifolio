@@ -25,7 +25,7 @@ export function TopBar({ current = "work" }: { current?: "work" | "trips" }) {
         {here && <><span className="text-[10px] text-ink-2">▶</span>{" "}</>}
         <a
           href={href} aria-current={here ? "page" : undefined}
-          className={cn("underline underline-offset-2", here ? "text-ink-2" : "text-muted hover:text-ink-2")}
+          className={cn("-m-2 p-2 underline underline-offset-2", here ? "text-ink-2" : "text-muted hover:text-ink-2")}
         >{label}</a>
       </span>
     )
@@ -38,10 +38,10 @@ export function TopBar({ current = "work" }: { current?: "work" | "trips" }) {
       </a>
       <p className="font-label text-[14px] text-muted">
         <span className="hidden sm:inline">{c.openTo} </span>
-        {/* na home abre a folha de trabalhos; na aba trips só volta para a home */}
+        {/* na home, "work" abre a folha de trabalhos; na aba trips, os dois links e a logo voltam para a home */}
         {tab("work", current === "work" ? "#work" : "#", c.work, "hidden sm:inline")}
         <span className="hidden sm:inline"> {c.and} </span>
-        {tab("trips", "#trips", c.trips)}
+        {tab("trips", current === "trips" ? "#" : "#trips", c.trips)}
       </p>
       <div className="flex items-center gap-2">
         <button
