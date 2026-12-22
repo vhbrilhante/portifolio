@@ -49,7 +49,12 @@ type Copy = {
   cards: WorkCard[]
   town: { towers: string; noc: string; tower: string; birds: string }
   dock: { home: string; night: string; day: string; email: string; log: string; chat: string }
-  chat: { title: string; hello: string; placeholder: string; reply: string; send: string; close: string }
+  chat: {
+    title: string; hello: string; placeholder: string; send: string; close: string; typing: string
+    /** sem resposta pronta; e "mais" sobre o assunto anterior */
+    semResposta: string; soIsso: (assunto: string) => string
+    acoes: { recado: string; curriculo: string; trabalhos: string }
+  }
   log: { title: string; close: string; empty: string }
   journal: {
     title: string; loading: string; error: string; hintClosed: string; hintOpen: string; canvas: string
@@ -99,8 +104,11 @@ export const COPY: Record<Lang, Copy> = {
     },
     dock: { home: "back to top", night: "night mode", day: "day mode", email: "email", log: "victor.log", chat: "chat" },
     chat: {
-      title: "chat", hello: "Hi! Leave a note and I’ll read it in my inbox.", placeholder: "type something…",
-      reply: "Got it. Hit the button below and it goes straight to my email.", send: "send by email", close: "close",
+      title: "chat", hello: "Hi! Ask me about my work, my skills or how to reach me. The answers are ready-made, and whatever I don’t cover can go to my inbox.",
+      placeholder: "ask something…", send: "send", close: "close", typing: "typing",
+      semResposta: "I don’t have a ready answer for that one. Send it to my email and I’ll reply myself.",
+      soIsso: (a) => `That’s all I have here on “${a}”. For more, send me an email.`,
+      acoes: { recado: "send by email", curriculo: "resume", trabalhos: "view work" },
     },
     log: { title: "victor.log · this page", close: "close", empty: "waiting for events…" },
     journal: {
@@ -152,8 +160,11 @@ export const COPY: Record<Lang, Copy> = {
     },
     dock: { home: "voltar ao topo", night: "modo noite", day: "modo dia", email: "email", log: "victor.log", chat: "chat" },
     chat: {
-      title: "chat", hello: "Oi! Deixa um recado que eu leio no meu email.", placeholder: "escreve aqui…",
-      reply: "Anotado. Clica no botão abaixo que vai direto pro meu email.", send: "enviar por email", close: "fechar",
+      title: "chat", hello: "Oi! Pergunta sobre meu trabalho, minhas skills ou como falar comigo. As respostas são prontas, e o que eu não cobrir aqui pode ir pro meu e-mail.",
+      placeholder: "pergunta alguma coisa…", send: "enviar", close: "fechar", typing: "digitando",
+      semResposta: "Para essa eu não tenho resposta pronta. Manda pro meu e-mail que eu mesmo respondo.",
+      soIsso: (a) => `É tudo que tenho aqui sobre “${a}”. Para saber mais, me manda um e-mail.`,
+      acoes: { recado: "enviar por e-mail", curriculo: "currículo", trabalhos: "ver trabalhos" },
     },
     log: { title: "victor.log · esta página", close: "fechar", empty: "esperando eventos…" },
     journal: {
