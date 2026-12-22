@@ -1,0 +1,51 @@
+% Currículo em português. Mudou aqui? Mude também o victor-brilhante-resume.tex.
+% Compilar, dentro desta pasta:
+%   tectonic -o ../public/assets/curriculo victor-brilhante-curriculo.tex
+\documentclass{article}
+\usepackage{estilo}
+\hypersetup{pdftitle={victor brilhante, currículo}, pdfauthor={victor brilhante}, pdflang={pt-BR}}
+\begin{document}
+
+\topo{victor brilhante}{redes e infra · Porto Velho, Rondônia}{%
+  \lig{mailto:vhbrilhante.dev@gmail.com}{vhbrilhante.dev@gmail.com}\\
+  \lig{https://www.linkedin.com/in/vhbrilhante/}{linkedin.com/in/vhbrilhante}\\
+  \lig{https://github.com/vhbrilhante}{github.com/vhbrilhante}\\
+  \lig{https://vhbrilhante.github.io/portifolio/}{vhbrilhante.github.io/portifolio}}
+
+\vspace{13pt}
+\texto{Estagiário de redes na SEDUC-RO e estudante de Ciência da Computação, na metade do curso. Meu foco é redes, infraestrutura e observabilidade: entender o que roda atrás da tela, do pacote ao log. Estou me preparando para trabalhar com cloud, começando pela Azure.}
+
+\secao{experiência}
+\linha{SEDUC-RO}{estagiário de redes}{atual}
+\texto{Secretaria de Estado da Educação de Rondônia, em Porto Velho.}
+
+\secao{projetos}
+\linha{radar enchant}{projeto em equipe}{\lig{https://radarenchant.infinitymais.com.br}{radarenchant.infinitymais.com.br}}
+\texto{Globo 3D com o tráfego do servidor ao vivo: acessos HTTP e tentativas de invasão por SSH. Os logs do Apache e do SSH passam pelo Loki, e nenhum IP é publicado.}
+\entre
+\linha{qiq-wire}{projeto pessoal}{\lig{https://github.com/vhbrilhante/QIQ-WIRE}{github.com/vhbrilhante/QIQ-WIRE}}
+\texto{Sniffer de pacotes feito do zero em Python, com raw sockets e parsers escritos à mão para Ethernet, IPv4, TCP, UDP e DNS, para ver como cada camada funciona.}
+\entre
+\linha{redes lab}{projeto pessoal}{}
+\texto{Site de estudo com 49 protocolos de rede e um editor de topologia onde dá para pingar entre VLANs.}
+\entre
+\linha{cicle}{projeto em equipe}{\lig{https://vhbrilhante.github.io/cicle/}{vhbrilhante.github.io/cicle}}
+\texto{Protótipo de triagem de resíduos: a câmera sugere o material, e a pessoa confirma ou corrige.}
+\entre
+\linha{pangiz}{projeto pessoal}{\lig{https://vhbrilhante.github.io/pangiz/}{vhbrilhante.github.io/pangiz}}
+\texto{App de finanças em Next.js que calcula quanto dá para investir e em que mês.}
+
+\secao{skills}
+\grupo{redes}{TCP/IP, OSI, sub-redes, DNS, DHCP, HTTP/HTTPS, TLS, VPN, política de firewall, Wireshark}
+\grupo{observabilidade}{Grafana, Elasticsearch, Loki, Azure}
+\grupo{servidores}{Linux (Ubuntu), Windows, Docker, nginx, Apache}
+\grupo{código}{Python, TypeScript, React, Next.js, PostgreSQL, Git}
+\grupo{estudando}{cloud, hiperconvergência, orquestração, cibersegurança}
+
+\secao{formação e idiomas}
+\linha{Afya São Lucas}{bacharelado em Ciência da Computação}{2025–2028}
+\entre
+\linha{inglês B2}{Cambridge Linguaskill, média 173, listening C1}{2026}
+\texto{Certificado disponível sob pedido. Português nativo.}
+
+\end{document}

@@ -10,7 +10,7 @@ import {
   ArrowUpIcon, ArrowLeftIcon, ArrowUUpLeftIcon, CertificateIcon, FileTextIcon, FilesIcon, GithubLogoIcon, GraduationCapIcon, InstagramLogoIcon, LinkedinLogoIcon,
   ListIcon, NetworkIcon, ReadCvLogoIcon, SquaresFourIcon, StarIcon, type Icon,
 } from "@phosphor-icons/react"
-import { asset, EMAIL, GITHUB, INSTAGRAM, LINKEDIN } from "@/content"
+import { asset, CURRICULO, EMAIL, GITHUB, INSTAGRAM, LINKEDIN } from "@/content"
 import { Seta } from "@/components/ui/seta"
 import { cn } from "@/lib/utils"
 import { logEvent } from "./log-bus"
@@ -58,7 +58,7 @@ function Linha({ icone: Icone, nome, sub, fim, href }: { icone: Icon; nome: stri
   )
   const cls = "group/linha flex items-center gap-3"
   return href
-    ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className={cn(cls, foco, "seta-gatilho rounded-[8px]")}>{dentro}</a>
+    ? <a href={href} target="_blank" rel="noreferrer" className={cn(cls, foco, "seta-gatilho rounded-[8px]")}>{dentro}</a>
     : <div className={cls}>{dentro}</div>
 }
 
@@ -175,7 +175,8 @@ function Frase({ partes, abrir }: { partes: Trecho[]; abrir: (v: Vista) => void 
 const ICONES_EXP = [NetworkIcon, GraduationCapIcon, CertificateIcon]
 
 function Perfil({ ativa, abrir, onTrabalhos }: { ativa: boolean; abrir: (v: Vista) => void; onTrabalhos: () => void }) {
-  const t = PERFIL[useLang()]
+  const lang = useLang()
+  const t = PERFIL[lang]
   return (
     <div className="grid gap-x-20 gap-y-12 lg:grid-cols-2">
       <div className="space-y-12">
@@ -197,7 +198,7 @@ function Perfil({ ativa, abrir, onTrabalhos }: { ativa: boolean; abrir: (v: Vist
             <Linha icone={GithubLogoIcon} nome="github" sub="vhbrilhante" href={GITHUB} />
             <Linha icone={InstagramLogoIcon} nome="instagram" sub="@brilhantevh" href={INSTAGRAM} />
             <Linha icone={LinkedinLogoIcon} nome="linkedin" sub={t.contato.linkedin} href={LINKEDIN} />
-            <Linha icone={ReadCvLogoIcon} nome={t.contato.curriculo} sub={t.contato.sobPedido} href={`mailto:${EMAIL}`} />
+            <Linha icone={ReadCvLogoIcon} nome={t.contato.curriculo} sub="pdf" href={CURRICULO[lang]} />
           </div>
         </div>
       </div>

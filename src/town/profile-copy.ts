@@ -14,7 +14,7 @@ type Copy = {
   papel: string; skills: string; stack: string; voltar: string; hora: string
   bio: Trecho[][]
   experiencia: { titulo: string; itens: (Item & { quando: string })[] }
-  contato: { titulo: string; linkedin: string; curriculo: string; sobPedido: string }
+  contato: { titulo: string; linkedin: string; curriculo: string }
   verTrabalhos: string; semanas: string; ano: string; contribuicoes: (n: number) => string; semanaDe: string
   pratica: { titulo: string; itens: Item[] }
   estudando: { titulo: string; itens: Item[] }
@@ -59,7 +59,7 @@ export const PERFIL: Record<Lang, Copy> = {
       { nome: "Afya São Lucas", sub: "computer science", quando: "2025–2028" },
       { nome: "Cambridge Linguaskill", sub: "english B2 · 173", quando: "2026" },
     ] },
-    contato: { titulo: "connect", linkedin: "say hi", curriculo: "resume", sobPedido: "on request" },
+    contato: { titulo: "connect", linkedin: "say hi", curriculo: "resume" },
     verTrabalhos: "view work", semanas: "last 30 weeks", ano: "year to date",
     contribuicoes: (n) => `${n || "no"} contribution${n === 1 ? "" : "s"}`, semanaDe: "week of",
     pratica: { titulo: "hands-on", itens: [
@@ -96,7 +96,7 @@ export const PERFIL: Record<Lang, Copy> = {
       { nome: "Afya São Lucas", sub: "ciência da computação", quando: "2025–2028" },
       { nome: "Cambridge Linguaskill", sub: "inglês B2 · 173", quando: "2026" },
     ] },
-    contato: { titulo: "contato", linkedin: "diga oi", curriculo: "currículo", sobPedido: "sob pedido" },
+    contato: { titulo: "contato", linkedin: "diga oi", curriculo: "currículo" },
     verTrabalhos: "ver trabalhos", semanas: "últimas 30 semanas", ano: "este ano",
     contribuicoes: (n) => n === 0 ? "nenhuma contribuição" : n === 1 ? "1 contribuição" : `${n} contribuições`, semanaDe: "semana de",
     pratica: { titulo: "na prática", itens: [
