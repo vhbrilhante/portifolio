@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="2070" viewBox="0 0 2000 2070">
+  <g id="papel"><path transform="translate(2000 0) scale(-1 1)" d="M56 0H1944A56 56 0 0 1 2000 56V2014A56 56 0 0 1 1944 2070H340A56 56 0 0 1 284 2014V1092A36 36 0 0 0 248 1056H36A36 36 0 0 1 0 1020V56A56 56 0 0 1 56 0Z" fill="#f3f2ec"/></g>
+  <g id="guia (apagar antes de exportar)" fill="none">
+    <path transform="translate(2000 0) scale(-1 1)" d="M56 0H1944A56 56 0 0 1 2000 56V2014A56 56 0 0 1 1944 2070H340A56 56 0 0 1 284 2014V1092A36 36 0 0 0 248 1056H36A36 36 0 0 1 0 1020V56A56 56 0 0 1 56 0Z" stroke="#0f43ff" stroke-width="4"/>
+    <g transform="translate(2000 0) scale(-1 1)" fill="#0f43ff" fill-opacity=".25"><rect x="0" y="244" width="146" height="52" rx="26"/><rect x="0" y="404" width="146" height="52" rx="26"/><rect x="0" y="572" width="146" height="52" rx="26"/><rect x="0" y="744" width="146" height="52" rx="26"/></g>
+    <path transform="translate(2000 0) scale(-1 1)" d="M284 1056H0V2070H284Z" fill="#e2574c" fill-opacity=".18"/>
+    <g fill="#0f43ff" font-family="Poppins, Arial, sans-serif" font-size="34" text-anchor="end">
+      <text x="1660" y="110">página par, esquerda · 2000 × 2070 px · webp</text>
+      <text x="1660" y="1116">vermelho: recorte do pingente, não aparece</text>
+      <text x="1820" y="450">argolas</text>
+    </g>
+  </g>
+</svg>

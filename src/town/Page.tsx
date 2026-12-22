@@ -5,19 +5,20 @@
  * trabalhos numa folha que sobe por cima, e Porto Velho em
  * pixel art no rodapé, com dia/noite, chat com som de teclado e EN/PT.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
   ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
-  SpeakerHighIcon, SpeakerSlashIcon, SunIcon, XIcon,
+  SunIcon, XIcon,
 } from "@phosphor-icons/react"
 import { asset, EMAIL } from "@/content"
 import { installGlobalSfx, sfx } from "@/lib/sfx"
 import { logEvent, onLog } from "./log-bus"
-import { VhLogo } from "./logo"
-import { COPY, setLang, useLang } from "./i18n"
+import { COPY, useLang } from "./i18n"
 import { Cloud, type CloudSize } from "./Cloud"
 import { PixelTown } from "./cenario/PixelTown"
+import { TopBar } from "./TopBar"
+import { useTheme, type ThemeMode } from "./theme"
 import { BorrowCardModal } from "./BorrowCard"
 import { HeroEnvelope } from "./Envelope"
 import { Profile } from "./Profile"
@@ -27,43 +28,6 @@ import { Trabalhos } from "./Trabalhos"
 import { FoldToolbar } from "@/components/ui/fold-toolbar"
 import { Seta } from "@/components/ui/seta"
 
-/* ───────── estado global pequeno ───────── */
-function useSfxOn() {
-  const [on, setOn] = useState(sfx.enabled)
-  useEffect(() => sfx.subscribe(setOn), [])
-  return on
-}
-
-type ThemeMode = "day" | "night" | "auto"
-
-/**
- * Tema do site: dia, noite ou auto (segue o tema do sistema). A classe `dark`
- * no <html> troca a paleta do index.css; o script do index.html já a põe antes
- * da primeira pintura, lendo o mesmo localStorage.
- */
-function useTheme() {
-  const [mode, setMode] = useState<ThemeMode>(() => {
-    try {
-      const m = localStorage.getItem("town-theme")
-      if (m === "day" || m === "night" || m === "auto") return m
-      return localStorage.getItem("town-night") === "1" ? "night" : "day"
-    } catch { return "day" }
-  })
-  const [sysDark, setSysDark] = useState(() => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false)
-  useEffect(() => {
-    const mq = window.matchMedia?.("(prefers-color-scheme: dark)")
-    if (!mq) return
-    const on = () => setSysDark(mq.matches)
-    mq.addEventListener("change", on)
-    return () => mq.removeEventListener("change", on)
-  }, [])
-  useEffect(() => {
-    try { localStorage.setItem("town-theme", mode) } catch { /* sem storage */ }
-  }, [mode])
-  const night = mode === "night" || (mode === "auto" && sysDark)
-  useLayoutEffect(() => { document.documentElement.classList.toggle("dark", night) }, [night])
-  return { mode, setMode, night }
-}
 
 /** Som de tecla: clique curto com ruído filtrado e tom levemente aleatório. */
 let keyCtx: AudioContext | null = null
@@ -84,47 +48,6 @@ function keyClick() {
   const g = a.createGain(); g.gain.value = 0.22
   src.connect(f).connect(g).connect(a.destination)
   src.start(t)
-}
-
-/* ───────── barra do topo ───────── */
-function TopBar({ onLogs }: { onLogs: () => void }) {
-  const lang = useLang()
-  const c = COPY[lang]
-  const on = useSfxOn()
-  return (
-    <header className="relative z-10 flex h-[84px] items-center justify-between px-5 md:h-[108px] md:px-[120px]">
-      <a href="#" aria-label="vh" className="block w-[30px] transition-transform hover:rotate-[20deg]">
-        <VhLogo className="h-[26px] w-[30px] text-accent" />
-      </a>
-      <p className="hidden font-label text-[14px] text-muted sm:block">
-        {c.openTo} <span className="text-[10px] text-ink-2">▶</span>{" "}
-        <a href="#work" className="text-ink-2 underline underline-offset-2">{c.work}</a> {c.and}{" "}
-        <button type="button" onClick={onLogs} className="cursor-pointer text-faint underline underline-offset-2 hover:text-ink-2">{c.logs}</button>
-      </p>
-      <div className="flex items-center gap-2">
-        <button
-          type="button" data-sfx="1"
-          onClick={() => sfx.setEnabled(!on)}
-          className="flex cursor-pointer items-center gap-2 rounded-[2px] bg-chip px-3 py-2 font-label text-[11px] text-ink-2 transition-colors hover:bg-chip-2"
-        >
-          {on ? <SpeakerHighIcon className="size-3.5" /> : <SpeakerSlashIcon className="size-3.5 text-muted" />}
-          {c.sound(on)}
-        </button>
-        <button
-          type="button"
-          onClick={() => { setLang(lang === "en" ? "pt" : "en"); logEvent("town", `language → ${lang === "en" ? "pt" : "en"}`, "INFO") }}
-          aria-label={lang === "en" ? "Mudar para português" : "Switch to English"}
-          className="w-[38px] cursor-pointer rounded-[2px] bg-chip py-2 text-center font-label text-[11px] text-ink-2 transition-colors hover:bg-chip-2"
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span key={lang} className="block" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -6, opacity: 0 }} transition={{ duration: 0.16 }}>
-              {lang === "en" ? "EN" : "PT"}
-            </motion.span>
-          </AnimatePresence>
-        </button>
-      </div>
-    </header>
-  )
 }
 
 /* ───────── objetos do hero ───────── */
@@ -327,7 +250,7 @@ export default function TownPage() {
         <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
           {HERO_SKY.map((c, i) => <Cloud key={i} size={c.size} i={i} className="pointer-events-auto" style={{ left: c.left, top: c.top }} />)}
         </div>
-        <TopBar onLogs={() => setPanel("log")} />
+        <TopBar />
         <Hero away={receipt !== null} onReceipt={(el) => { setReceipt(el); sfx.whoosh(); logEvent("hero", "borrow card opened", "INFO") }} />
         <Profile onTrabalhos={abrir} />
       </div>
