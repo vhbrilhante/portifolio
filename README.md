@@ -1,6 +1,8 @@
-# Portfólio — Victor Hugo Brilhante (protótipo)
+# portifolio
 
-React + TypeScript + Tailwind CSS v4 + Vite, com a estrutura do shadcn/ui.
+Meu portfólio: redes, infraestrutura e cloud, em português e inglês.
+
+**projeto pessoal** · React, TypeScript, Tailwind CSS v4, Vite · [ver no ar](https://vhbrilhante.github.io/portifolio/)
 
 ## Rodar
 
@@ -10,7 +12,7 @@ npm run dev      # http://localhost:5173
 npm run build    # gera dist/
 ```
 
-## Preview online (GitHub Pages)
+## Publicação (GitHub Pages)
 
 Todo push na `main` publica o site em https://vhbrilhante.github.io/portifolio/
 pelo workflow `.github/workflows/deploy-pages.yml`. Uma vez só: em
