@@ -37,8 +37,14 @@ export class Pendant {
 
   static async load(base: string) {
     const tl = new THREE.TextureLoader()
+    // O modelo vai dentro de um .js à parte (?inline) e é decodificado aqui, sem fetch:
+    // a prévia do Claude não serve .glb e bloqueia fetch de "data:".
+    const model = import("./pingente.glb?inline").then(({ default: uri }) => {
+      const bytes = Uint8Array.from(atob(uri.slice(uri.indexOf(",") + 1)), (c) => c.charCodeAt(0))
+      return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer, "")
+    })
     const [gltf, light, normal] = await Promise.all([
-      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${base}pingente.glb`),
+      model,
       tl.loadAsync(`${base}disco-luz.webp`), tl.loadAsync(`${base}disco-normal.webp`),
     ])
     light.colorSpace = THREE.SRGBColorSpace
