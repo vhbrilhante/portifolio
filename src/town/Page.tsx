@@ -57,8 +57,8 @@ function Hero({ away, onReceipt }: { away: boolean; onReceipt: (el: HTMLElement)
   const h = COPY[lang].hero
   const linha = "lg:block lg:whitespace-nowrap"
   return (
-    <section id="top" className="px-5 pt-16 md:pt-[150px]">
-      <h1 className="text-center font-narrow text-[44px] leading-[52px] font-normal tracking-[-0.02em] text-ink-2 sm:text-[60px] sm:leading-[68px] lg:text-[min(84px,calc((100vw-240px)/16.8))] lg:leading-[1.14]">
+    <section id="top" className="px-5 pt-8 md:pt-[150px]">
+      <h1 className="text-center font-narrow text-[42px] leading-[50px] max-lg:text-balance font-normal tracking-[-0.02em] text-ink-2 sm:text-[60px] sm:leading-[68px] lg:text-[min(84px,calc((100vw-240px)/16.8))] lg:leading-[1.14]">
         <span className={linha}>{h.l1[0]}<PhotoTile />{h.l1[1]} <HeroEnvelope kicker={h.envelopeKicker} away={away} onOpen={onReceipt} /></span>{" "}
         <span className={linha}>{h.l2}</span>{" "}
         <span className={linha}>{h.l3}<Sticky lang={lang} /></span>{" "}

@@ -49,10 +49,10 @@ export const PERFIL: Record<Lang, Copy> = {
   en: {
     papel: "network & infra", skills: "skills", stack: "stack", voltar: "back to profile", hora: "time in Porto Velho",
     bio: [
-      ["Currently a network intern at ", ["SEDUC-RO", "seduc"], ", studying Computer Science at ", ["Afya São Lucas", "afya"], "."],
-      ["An infra nerd who got curious about what runs behind the screen. Logs nobody reads and alerts nobody trusts are the problems I like to fix."],
-      ["Working my way into cloud. Here are my ", ["skills", "skills"], " and the ", ["stack", "stack"], " behind them."],
-      ["Reach me by ", ["email", "email"], " or dm on ", ["instagram", "instagram"], "."],
+      ["My days go between logs, support and labs at ", ["SEDUC-RO", "seduc"], ", and classes at ", ["Afya São Lucas", "afya"], "."],
+      ["I have a thing for logs nobody reads and alerts nobody takes seriously. That’s usually where the problem is hiding."],
+      ["Lately I’ve been getting into cloud. What I know is in ", ["skills", "skills"], ", what I use is in ", ["stack", "stack"], "."],
+      ["Send me an ", ["email", "email"], " or dm me on ", ["instagram", "instagram"], "."],
     ],
     experiencia: { titulo: "experience", itens: [
       { nome: "SEDUC-RO", sub: "network intern", quando: "since aug 2026" },
@@ -86,10 +86,10 @@ export const PERFIL: Record<Lang, Copy> = {
   pt: {
     papel: "redes e infra", skills: "skills", stack: "stack", voltar: "voltar ao perfil", hora: "hora em Porto Velho",
     bio: [
-      ["Hoje sou estagiário de redes na ", ["SEDUC-RO", "seduc"], " e faço Ciência da Computação na ", ["Afya São Lucas", "afya"], "."],
-      ["Um infra nerd que ficou curioso com o que roda atrás da tela. Log que ninguém lê e alerta em que ninguém confia são os problemas que eu gosto de resolver."],
-      ["Estou entrando em cloud. Aqui estão minhas ", ["skills", "skills"], " e a ", ["stack", "stack"], " por trás delas."],
-      ["Fala comigo por ", ["e-mail", "email"], " ou manda dm no ", ["instagram", "instagram"], "."],
+      ["Meus dias se dividem entre logs, suporte e laboratórios na ", ["SEDUC-RO", "seduc"], " e as aulas na ", ["Afya São Lucas", "afya"], "."],
+      ["Gosto de fuçar log que ninguém lê e alerta que ninguém leva a sério. Quase sempre o problema tá ali."],
+      ["Agora tô me metendo com cloud. O que eu já sei tá em ", ["skills", "skills"], ", e o que eu uso, em ", ["stack", "stack"], "."],
+      ["Me manda um ", ["e-mail", "email"], " ou chama na dm do ", ["instagram", "instagram"], "."],
     ],
     experiencia: { titulo: "experiência", itens: [
       { nome: "SEDUC-RO", sub: "estagiário de redes", quando: "desde ago 2026" },

@@ -70,7 +70,7 @@ export const COPY: Record<Lang, Copy> = {
       l1: ["Hey,", "I’m Victor Brilhante."],
       l2: "Halfway through CS, I’m a Porto Velho-based",
       l3: "infra nerd and network intern",
-      l4: ["watching systems that", "can’t afford to go down."],
+      l4: ["watching systems that", "can’t afford to go\u00a0down."],
       envelopeKicker: "from the portfolio of",
     },
     receipt: {
@@ -126,7 +126,7 @@ export const COPY: Record<Lang, Copy> = {
       l1: ["Oi,", "sou Victor Brilhante."],
       l2: "Na metade de CC, sou infra nerd de Porto Velho",
       l3: "e estagiário de redes",
-      l4: ["de olho em sistemas que", "não podem cair."],
+      l4: ["de olho em sistemas que", "não podem\u00a0cair."],
       envelopeKicker: "do portfólio de",
     },
     receipt: {
