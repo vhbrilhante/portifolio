@@ -40,6 +40,12 @@ src/trips/leaf.ts      # a folha que entorta
 src/trips/pendant.ts   # a física do pingente
 ```
 
+### Mudar o que o chat responde
+
+As respostas são prontas, sem IA e sem servidor. Texto, palavras que levam até ele
+e sugestões ficam em `src/town/chat/respostas.ts`. Depois de mexer, rode
+`npm run test:chat`, que confere se cada pergunta de exemplo cai na resposta certa.
+
 Regras de escrita: rótulos, menus, botões e selos em minúsculas; maiúscula só em
 texto longo. Fonte de rótulo é Poppins.
 

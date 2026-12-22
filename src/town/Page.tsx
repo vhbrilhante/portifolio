@@ -5,11 +5,10 @@
  * trabalhos numa folha que sobe por cima, e Porto Velho em
  * pixel art no rodapé, com dia/noite, chat com som de teclado e EN/PT.
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
-  ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, PaperPlaneRightIcon,
-  SunIcon, XIcon,
+  ChatCircleIcon, CircleHalfIcon, EnvelopeSimpleIcon, HouseIcon, MoonIcon, SunIcon,
 } from "@phosphor-icons/react"
 import { asset, EMAIL } from "@/content"
 import { installGlobalSfx, sfx } from "@/lib/sfx"
@@ -25,30 +24,10 @@ import { Profile } from "./Profile"
 import { Sticky } from "./Sticky"
 import { useFolhaTrabalhos } from "./folha-trabalhos"
 import { Trabalhos } from "./Trabalhos"
+import { Panel } from "./Panel"
+import { ChatPanel } from "./chat/ChatPanel"
 import { FoldToolbar } from "@/components/ui/fold-toolbar"
-import { Seta } from "@/components/ui/seta"
 
-
-/** Som de tecla: clique curto com ruído filtrado e tom levemente aleatório. */
-let keyCtx: AudioContext | null = null
-function keyClick() {
-  if (!sfx.enabled) return
-  const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-  if (!AC) return
-  keyCtx ??= new AC()
-  const a = keyCtx
-  if (a.state === "suspended") void a.resume()
-  const t = a.currentTime, dur = 0.045
-  const buf = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate)
-  const d = buf.getChannelData(0)
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4)
-  const src = a.createBufferSource(); src.buffer = buf
-  const f = a.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.4
-  f.frequency.value = 1800 + Math.random() * 1400
-  const g = a.createGain(); g.gain.value = 0.22
-  src.connect(f).connect(g).connect(a.destination)
-  src.start(t)
-}
 
 /* ───────── objetos do hero ───────── */
 function PhotoTile() {
@@ -89,64 +68,7 @@ function Hero({ away, onReceipt }: { away: boolean; onReceipt: (el: HTMLElement)
   )
 }
 
-/* ───────── painéis do dock: chat e victor.log ───────── */
-function Panel({ title, onClose, closeLabel, children }: { title: string; onClose: () => void; closeLabel: string; children: ReactNode }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.97 }}
-      transition={{ type: "spring", stiffness: 340, damping: 28 }}
-      className="fixed bottom-24 left-1/2 z-40 flex w-[min(380px,92vw)] -translate-x-1/2 flex-col overflow-hidden rounded-[10px] bg-panel shadow-[0_24px_48px_-20px_rgba(0,0,0,.4),0_0_0_1px_var(--c-ring)]"
-    >
-      <div className="flex items-center justify-between border-b border-line-soft px-4 py-2.5">
-        <span className="font-label text-[12px] font-medium text-ink-2">{title}</span>
-        <button type="button" onClick={onClose} aria-label={closeLabel} className="cursor-pointer text-faint hover:text-ink-2"><XIcon className="size-4" /></button>
-      </div>
-      {children}
-    </motion.div>
-  )
-}
-
-function ChatPanel({ onClose }: { onClose: () => void }) {
-  const c = COPY[useLang()].chat
-  const [text, setText] = useState("")
-  const [sent, setSent] = useState<string[]>([])
-  const input = useRef<HTMLInputElement>(null)
-  useEffect(() => { input.current?.focus() }, [])
-  const submit = () => {
-    if (!text.trim()) return
-    setSent((s) => [...s, text.trim()])
-    setText("")
-    sfx.pop()
-    logEvent("chat", "a visitor left a note", "INFO")
-  }
-  const mail = `mailto:${EMAIL}?subject=${encodeURIComponent("hi from the portfolio")}&body=${encodeURIComponent(sent.join("\n"))}`
-  return (
-    <Panel title={c.title} onClose={onClose} closeLabel={c.close}>
-      <div className="flex max-h-[300px] min-h-[160px] flex-col gap-2 overflow-y-auto p-4 font-label text-[13px] leading-[19px]">
-        <p className="max-w-[80%] self-start rounded-[12px] rounded-bl-[4px] bg-bubble px-3 py-2 text-ink-2">{c.hello}</p>
-        {sent.map((m, i) => (
-          <motion.p key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-            className="max-w-[80%] self-end rounded-[12px] rounded-br-[4px] bg-brand px-3 py-2 text-white">{m}</motion.p>
-        ))}
-        {sent.length > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex flex-col items-start gap-2">
-            <p className="max-w-[80%] rounded-[12px] rounded-bl-[4px] bg-bubble px-3 py-2 text-ink-2">{c.reply}</p>
-            <a href={mail} className="seta-gatilho rounded-[4px] border border-edge px-2.5 py-1 text-[12px] text-ink-2 hover:bg-bubble"><Seta>{c.send}</Seta></a>
-          </motion.div>
-        )}
-      </div>
-      <form className="flex items-center gap-2 border-t border-line-soft p-2.5" onSubmit={(e) => { e.preventDefault(); submit() }}>
-        <input
-          ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder={c.placeholder}
-          onKeyDown={(e) => { if (e.key.length === 1 || e.key === "Backspace" || e.key === "Enter") keyClick() }}
-          className="grow rounded-[6px] bg-bubble px-3 py-2 font-label text-[13px] text-ink-2 outline-none placeholder:text-faint"
-        />
-        <button type="submit" aria-label={c.send} className="cursor-pointer rounded-[6px] p-2 text-accent hover:bg-accent/10"><PaperPlaneRightIcon className="size-4" /></button>
-      </form>
-    </Panel>
-  )
-}
-
+/* ───────── victor.log ───────── */
 type Line = { when: string; level: string; scope: string; msg: string; id: number }
 function LogPanel({ onClose }: { onClose: () => void }) {
   const c = COPY[useLang()].log
@@ -265,7 +187,7 @@ export default function TownPage() {
       <BottomBlur />
       {receipt && <BorrowCardModal origin={receipt} kicker={kicker} onClosed={closeReceipt} />}
       <AnimatePresence>
-        {panel === "chat" && <ChatPanel key="chat" onClose={() => setPanel(null)} />}
+        {panel === "chat" && <ChatPanel key="chat" onClose={() => setPanel(null)} onTrabalhos={() => { setPanel(null); if (!aberta) abrir() }} />}
         {panel === "log" && <LogPanel key="log" onClose={() => setPanel(null)} />}
       </AnimatePresence>
     </div>
