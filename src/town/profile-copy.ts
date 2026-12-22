@@ -55,7 +55,7 @@ export const PERFIL: Record<Lang, Copy> = {
       ["Reach me by ", ["email", "email"], " or dm on ", ["instagram", "instagram"], "."],
     ],
     experiencia: { titulo: "experience", itens: [
-      { nome: "SEDUC-RO", sub: "network intern", quando: "now" },
+      { nome: "SEDUC-RO", sub: "network intern", quando: "since aug 2026" },
       { nome: "Afya São Lucas", sub: "computer science", quando: "2025–2028" },
       { nome: "Cambridge Linguaskill", sub: "english B2 · 173", quando: "2026" },
     ] },
@@ -92,7 +92,7 @@ export const PERFIL: Record<Lang, Copy> = {
       ["Fala comigo por ", ["e-mail", "email"], " ou manda dm no ", ["instagram", "instagram"], "."],
     ],
     experiencia: { titulo: "experiência", itens: [
-      { nome: "SEDUC-RO", sub: "estagiário de redes", quando: "agora" },
+      { nome: "SEDUC-RO", sub: "estagiário de redes", quando: "desde ago 2026" },
       { nome: "Afya São Lucas", sub: "ciência da computação", quando: "2025–2028" },
       { nome: "Cambridge Linguaskill", sub: "inglês B2 · 173", quando: "2026" },
     ] },
