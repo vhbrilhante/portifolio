@@ -1,0 +1,65 @@
+% Estilo do currículo, com as fontes e as cores claras do site (src/index.css).
+\ProvidesPackage{estilo}
+\RequirePackage[a4paper,top=15mm,bottom=13mm,left=19mm,right=19mm]{geometry}
+\RequirePackage{fontspec,xcolor,tikz,microtype}
+\RequirePackage[hidelinks]{hyperref}
+\usetikzlibrary{svg.path}
+
+\definecolor{vh-ink}{HTML}{0B0B0B}
+\definecolor{vh-ink-2}{HTML}{1B232B}
+\definecolor{vh-soft}{HTML}{4A4A4A}
+\definecolor{vh-faint}{HTML}{757575} % um tom acima do site, para sair bem na impressão
+\definecolor{vh-edge}{HTML}{BDBDBD}
+\definecolor{vh-accent}{HTML}{0F43FF}
+
+\setmainfont{Poppins}[Path=fontes/, Extension=.ttf, UprightFont=*-Medium, BoldFont=*-SemiBold, Ligatures=TeX]
+\newfontfamily\narrow{ArchivoNarrow-Medium}[Path=fontes/, Extension=.ttf]
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\raggedright
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=2em
+\AtBeginDocument{\fontsize{8.8}{13.6}\selectfont\color{vh-soft}}
+
+% a flor vh, com os mesmos traços de public/assets/vh-logo.svg
+\newcommand{\logovh}{%
+  \begin{tikzpicture}[baseline=(current bounding box.south), x=1pt, y=1pt]
+    \begin{scope}[xscale=0.118, yscale=-0.118, transform shape]
+      \fill[vh-accent] svg "M192.84,586.619C197.947,624.681 192.263,649.267 156.193,664.516C120.077,679.784 82.314,644.941 121.923,609.486C141.572,591.897 172.66,604.451 192.84,586.619Z";
+      \fill[vh-accent] svg "M186.394,582.667C142.069,602.612 108.311,593.924 79.752,569.357C41.534,536.482 69.285,491.737 114.455,512.885C137.252,523.558 156.685,570.26 186.394,582.667Z";
+      \fill[vh-accent] svg "M193.538,578.381C172.435,568.924 146.394,541.859 140.818,518.393C128.834,467.952 173.491,462.796 187.473,505.014C195.26,528.525 188.563,552.351 193.538,578.381Z";
+      \fill[vh-accent] svg "M193.904,532.96C194.438,505.252 201.544,488.566 214.373,478.108C242.31,455.335 262.027,480.265 244.425,497.548C233.769,508.01 214.565,504.497 193.904,532.96Z";
+      \fill[vh-accent] svg "M200.434,584.636C221.638,601.215 249.202,605.055 261.632,600.875C295.339,589.54 286.45,561.105 258.521,568.463C244.081,572.267 233.694,582.653 200.434,584.636Z";
+      \fill[vh-accent] svg "M198.69,589.284C200.636,627.753 232.029,652.533 248.408,656.578C296.807,668.53 301.457,632.095 267.353,622.263C248.894,616.942 212.622,605.102 198.69,589.284Z";
+    \end{scope}
+  \end{tikzpicture}}
+
+\newcommand{\lig}[2]{\href{#1}{\color{vh-ink-2}#2}}
+
+% \topo{nome}{papel}{contatos, um por linha}
+\newcommand{\topo}[3]{%
+  \begin{minipage}[b]{0.56\linewidth}\raggedright
+    \hspace*{-2pt}\logovh\par\vspace{9pt}
+    {\narrow\fontsize{31}{33}\selectfont\color{vh-ink-2}#1\par}\vspace{3pt}
+    {\fontsize{10}{14}\selectfont\color{vh-faint}#2\par}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.40\linewidth}\raggedleft\fontsize{8.8}{14.4}\selectfont #3\par\end{minipage}\par}
+
+% título fraco com a linha pontilhada até o fim, como no perfil do site
+\newcommand{\secao}[1]{%
+  \par\vspace{18pt}%
+  {\fontsize{8.8}{12}\selectfont\color{vh-faint}#1\hspace{8pt}%
+   \color{vh-edge}\leaders\hbox to 3.2pt{\hss\rule[2.4pt]{0.7pt}{0.7pt}\hss}\hfill\null}\par\vspace{6pt}}
+
+% \linha{nome}{apoio}{quando}
+\newcommand{\linha}[3]{%
+  {\fontsize{9.6}{14.2}\selectfont\textbf{\color{vh-ink-2}#1}\enspace{\color{vh-faint}#2}\hfill{\fontsize{8.8}{14.2}\selectfont\color{vh-faint}#3}}\par}
+\newcommand{\texto}[1]{{#1\par}}
+\newcommand{\entre}{\vspace{8pt}}
+
+% \grupo{nome}{itens}
+\newcommand{\grupo}[2]{%
+  \begin{minipage}[t]{0.19\linewidth}\raggedright\textbf{\color{vh-ink-2}#1}\end{minipage}%
+  \begin{minipage}[t]{0.81\linewidth}\raggedright #2\strut\end{minipage}\par\vspace{3.2pt}}

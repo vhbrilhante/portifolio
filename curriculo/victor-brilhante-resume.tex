@@ -1,0 +1,51 @@
+% Currículo em inglês. Mudou aqui? Mude também o victor-brilhante-curriculo.tex.
+% Compilar, dentro desta pasta:
+%   tectonic -o ../public/assets/curriculo victor-brilhante-resume.tex
+\documentclass{article}
+\usepackage{estilo}
+\hypersetup{pdftitle={victor brilhante, resume}, pdfauthor={victor brilhante}, pdflang={en}}
+\begin{document}
+
+\topo{victor brilhante}{network \& infra · Porto Velho, Brazil}{%
+  \lig{mailto:vhbrilhante.dev@gmail.com}{vhbrilhante.dev@gmail.com}\\
+  \lig{https://www.linkedin.com/in/vhbrilhante/}{linkedin.com/in/vhbrilhante}\\
+  \lig{https://github.com/vhbrilhante}{github.com/vhbrilhante}\\
+  \lig{https://vhbrilhante.github.io/portifolio/}{vhbrilhante.github.io/portifolio}}
+
+\vspace{13pt}
+\texto{Network intern at SEDUC-RO and Computer Science student, halfway through the degree. My focus is networks, infrastructure and observability: understanding what runs behind the screen, from the packet to the log. I am working my way into cloud, starting with Azure.}
+
+\secao{experience}
+\linha{SEDUC-RO}{network intern}{current}
+\texto{Rondônia State Department of Education, in Porto Velho, Brazil.}
+
+\secao{projects}
+\linha{radar enchant}{team project}{\lig{https://radarenchant.infinitymais.com.br}{radarenchant.infinitymais.com.br}}
+\texto{A live 3D globe of server traffic: HTTP requests and SSH break-in attempts. Apache and SSH logs go through Loki, and no IP is ever published.}
+\entre
+\linha{qiq-wire}{personal project}{\lig{https://github.com/vhbrilhante/QIQ-WIRE}{github.com/vhbrilhante/QIQ-WIRE}}
+\texto{A packet sniffer written from scratch in Python, with raw sockets and hand-made parsers for Ethernet, IPv4, TCP, UDP and DNS, to see how each layer works.}
+\entre
+\linha{redes lab}{personal project}{}
+\texto{A study site for 49 network protocols, with a topology editor where you can ping between VLANs.}
+\entre
+\linha{cicle}{team project}{\lig{https://vhbrilhante.github.io/cicle/}{vhbrilhante.github.io/cicle}}
+\texto{A waste-sorting prototype: the camera suggests the material, and the worker confirms or corrects it.}
+\entre
+\linha{pangiz}{personal project}{\lig{https://vhbrilhante.github.io/pangiz/}{vhbrilhante.github.io/pangiz}}
+\texto{A finance app in Next.js that works out how much you can invest and in which month.}
+
+\secao{skills}
+\grupo{networking}{TCP/IP, OSI model, subnetting, DNS, DHCP, HTTP/HTTPS, TLS, VPN, firewall policy, Wireshark}
+\grupo{observability}{Grafana, Elasticsearch, Loki, Azure}
+\grupo{servers}{Linux (Ubuntu), Windows, Docker, nginx, Apache}
+\grupo{code}{Python, TypeScript, React, Next.js, PostgreSQL, Git}
+\grupo{learning}{cloud, hyperconvergence, orchestration, cybersecurity}
+
+\secao{education and languages}
+\linha{Afya São Lucas}{bachelor’s in Computer Science}{2025–2028}
+\entre
+\linha{English B2}{Cambridge Linguaskill, average 173, listening C1}{2026}
+\texto{Certificate available on request. Native Portuguese speaker.}
+
+\end{document}
