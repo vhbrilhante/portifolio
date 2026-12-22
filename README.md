@@ -26,7 +26,7 @@ Meu portfólio: redes, infraestrutura e cloud, em português e inglês. Uma pág
 ## Como funciona
 
 ```mermaid
-flowchart LR
+flowchart TD
     P["push na main"] --> W["GitHub Actions"]
     C["todo dia, 07:00 UTC"] --> W
     W --> G["busca as contribuições do GitHub"]
